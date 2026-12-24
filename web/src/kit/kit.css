@@ -315,3 +315,83 @@ body:has(.kit-tray[open]) { overflow: hidden; }
   .kit-shell :is(button, a, select, input, [tabindex]) { scroll-margin-block: 12px; }
   .kit-with-nav .closet :focus-visible { scroll-margin-top: calc(var(--nav-height) + 12px); }
 }
+
+.kit-frame > [role="img"] { position: absolute; inset: 0; }
+.kit-flat-item { position: absolute; inset: 0; background: none; border: none; border-radius: 12px; }
+body:has(.kit-closeup[open]) { overflow: hidden; }
+.kit-enlarge {
+  z-index: 2;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  overflow: visible;
+}
+.kit-shell .kit-enlarge:focus-visible { outline-offset: -5px; }
+.kit-closeup {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  margin: 0;
+  border: 0;
+  background: #eef0f2;
+  overflow: clip;
+  touch-action: none;
+  cursor: zoom-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kit-closeup[open] { display: grid; grid-template-columns: 100%; place-items: center; container-type: size; }
+.kit-closeup .kit-frame {
+  transition: none;
+  width: min(66.6667cqh, 155cqw);
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.kit-closeup .kit-button {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  right: calc(14px + env(safe-area-inset-right));
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 30px/1 var(--body);
+  padding: 0;
+}
+.kit-enlarge svg {
+  position: absolute;
+  bottom: 4px;
+  right: max(2px, 50% - 50cqw + 2px);
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  pointer-events: all;
+  color: var(--muted);
+}
+
+/* Stretch the empty edges of the studio photo and feather them into the original. */
+.kit-portrait { overflow: visible; }
+.kit-portrait::before,
+.kit-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0 88% 0 auto;
+  z-index: 1;
+  width: max(20%, 75cqw - 38%);
+  background: var(--studio-photo) left / 900% 100% no-repeat;
+  mask-image: linear-gradient(to left, transparent, black 8cqh);
+  pointer-events: none;
+}
+.kit-portrait::after {
+  left: 88%;
+  right: auto;
+  background-position: right;
+  mask-image: linear-gradient(to right, transparent, black 8cqh);
+}

@@ -2,7 +2,7 @@ import { api, Button, OCCASIONS, useSwish, type Occasion, type Suggestion } from
 import { HeartDab } from '../../kit/motion/index.ts'
 import { sameItems } from './outfit.ts'
 
-const occasions = { everyday: 'Everyday', work: 'For work', evening: 'For the evening', weekend: 'For the weekend' }
+const occasions = { everyday: 'Everyday', work: 'For work', evening: 'Evening', weekend: 'Weekend' }
 
 function Save({ outfit }: { outfit: Suggestion }) {
   const { state, update } = useSwish()
@@ -46,11 +46,11 @@ export function Controls({ occasion, change, current }: Props) {
 }
 
 export function Another({ onClick }: { onClick: () => void }) {
-  return <Button variant="secondary" className="today-another" onClick={onClick}>
+  return <Button variant="secondary" className="today-another" aria-label="Show another outfit" title="Show another outfit" onClick={onClick}>
     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 6h2c6 0 7 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.5 5-3.5m4-5C15.5 7 17 6 19 6h2m-3-3 3 3-3 3" />
     </svg>
-    Show another outfit
+    <span className="today-short">Another</span><span className="today-full">Show another outfit</span>
   </Button>
 }

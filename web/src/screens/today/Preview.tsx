@@ -1,8 +1,12 @@
-import { useEffect } from 'react'
-import { Button, FirstOutfitSweep, Stage, type BodyPhoto, type Item, type Suggestion } from '../../kit/index.ts'
-import { StrokeWipe, SwipeDeck } from '../../kit/motion/index.ts'
+import { useEffect, type ReactNode } from 'react'
+import { Button, FirstOutfitSweep, Stage, type BodyPhoto, type Category, type Item, type Suggestion } from '../../kit/index.ts'
+import { Hanging } from './Finding.tsx'
+import { BrushStroke, StrokeWipe, SwipeDeck, WriteIn } from '../../kit/motion/index.ts'
 
 type Props = {
+  opinionState?: 'asking' | 'answered'
+  wait: ReactNode
+  open: (category: Category) => void
   current: Suggestion
   outfits?: Suggestion[]
   index: number
@@ -15,10 +19,12 @@ type Props = {
   finish: () => void
 }
 
-export function Preview({ current, outfits = [], index, show, wipe, items, preload, photo, first, finish }: Props) {
+export function Preview({ current, outfits = [], index, show, wipe, items, preload, photo, first, finish, open, opinionState, wait }: Props) {
   useEffect(() => {
     if (!first) return
-    const timer = window.setTimeout(finish, 4200)
+    const timer = window.setTimeout(() => {
+      if (!document.querySelector('.kit-closeup[open]')) finish()
+    }, 4200)
     return () => window.clearTimeout(timer)
   }, [first, finish])
 
@@ -31,7 +37,9 @@ export function Preview({ current, outfits = [], index, show, wipe, items, prelo
   const deck = <SwipeDeck index={index + offset} onChange={i => show(i - offset)}>
     {slides.map((outfit, i) => {
       const active = i === index + offset
-      return <Stage key={i} photo={photo} items={items} worn={active ? current.itemIds : outfit.itemIds}
+      return <Stage key={i} enlargeable onFlatItem={first ? undefined : open} photo={photo} items={items}
+        showExtras={false} loading={active && <Hanging items={items} />}
+        worn={active ? current.itemIds : outfit.itemIds}
         preload={active ? preload : undefined} />
     })}
   </SwipeDeck>
@@ -39,8 +47,9 @@ export function Preview({ current, outfits = [], index, show, wipe, items, prelo
   if (first) return <>
     <FirstOutfitSweep>{deck}</FirstOutfitSweep>
     <div className="today-first-copy">
-      <h1>Here's your<br />first outfit</h1>
+      <h1>Here's your first outfit</h1>
       <p>{count} {count === 1 ? 'item' : 'items'} from your closet</p>
+      {wait}
       <Button variant="plain" aria-label="Continue to Today" onClick={finish}>→</Button>
     </div>
   </>
@@ -48,8 +57,12 @@ export function Preview({ current, outfits = [], index, show, wipe, items, prelo
   return <div className={wipe ? 'today-preview paging' : 'today-preview'}>
     <StrokeWipe replay={wipe}>
       {deck}
-      <div className="today-reason" aria-live="polite">
-        {current.reason && <p>{current.reason}</p>}
+      <div className="today-reason" data-long={current.reason.length > 80}>
+        <div aria-live="polite">
+          {opinionState === 'asking' ? <div className="today-asking">Checking the outfit…<BrushStroke /></div>
+            : <p>{opinionState === 'answered' ? <WriteIn>{current.reason}</WriteIn> : current.reason}</p>}
+        </div>
+        {wait}
       </div>
     </StrokeWipe>
   </div>

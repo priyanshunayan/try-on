@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link, useLocation, useSearch } from 'wouter'
-import { EmptyState, Notice, Stage, useSwish, type BodyPhoto, type Category, type Item, type Occasion } from '../kit/index.ts'
+import { EmptyState, Notice, Stage, useSwish, Wait, type BodyPhoto, type Category, type Item, type Occasion } from '../kit/index.ts'
+import { PhotoTile } from '../kit/Stage.tsx'
 import { Another, Controls } from './today/Controls.tsx'
 import { Finding } from './today/Finding.tsx'
 import { Items } from './today/Items.tsx'
@@ -19,10 +20,10 @@ function PhotoNote({ photo }: { photo: BodyPhoto | null }) {
     <Notice>{photo.problem || "Couldn't use this photo."}</Notice>
     <Link className="today-link" href="/start/photo">Try another photo</Link>
   </>
-  if (photo.status !== 'ready') return <p className="today-hint">Getting your photo ready</p>
 }
 
 type Props = {
+  owned: Item[]
   items: Item[]
   available: Item[]
   photo: BodyPhoto | null
@@ -31,10 +32,10 @@ type Props = {
   changeOccasion: (occasion: Occasion) => void
 }
 
-function Daily({ items, available, photo, date, chosen, changeOccasion }: Props) {
-  const { problem, refresh } = useSwish()
+function Daily({ owned, items, available, photo, date, chosen, changeOccasion }: Props) {
+  const { state, problem, refresh } = useSwish()
   const [category, open] = useState<Category>()
-  const { occasion, current, outfits, index, wipe, wrapped, show, changeItems,
+  const { occasion, current, outfits, index, wipe, opinionState, wrapped, show, changeItems,
     problem: fetchProblem, retry } = useOutfits(items, date, chosen)
   const [, navigate] = useLocation()
   const finding = !current && !outfits && !fetchProblem
@@ -50,31 +51,40 @@ function Daily({ items, available, photo, date, chosen, changeOccasion }: Props)
 
   function moveTo(i: number) {
     if (first) finish()
-    show(i)
+    show(i, false)
   }
 
-  return <main className={first ? 'today kit-split today-first' : 'today kit-split'}>
+  const add = <Link className="today-link" href="/start/clothes?from=today">Add clothes</Link>
+  const wait = <Wait state={state && { ...state, items: !current || pending ? available : worn }} />
+  return <main className="today kit-split" data-first={first} data-note={!photo} data-flat={!photo?.baseUrl}
+    data-preview={!!current || !!outfits || finding}>
     <header>
       {!first && <h1>Wear this today</h1>}
       <Controls occasion={occasion} change={changeOccasion} current={current} />
     </header>
-    {finding && <Finding items={items} photo={photo} />}
-    {current ? <Preview {...{ current, outfits, index, wipe, items, preload, photo, first, finish }} show={moveTo} />
-      : outfits && <Stage photo={photo} items={available} worn={available.map(i => i.id)} />}
+    {finding && <Finding items={items} wait={wait} />}
+    {current ? <Preview {...{ current, outfits, index, wipe, items, preload, photo, first, finish, open, opinionState, wait }} show={moveTo} />
+      : outfits && <>
+        <Stage enlargeable showExtras={false} photo={photo} items={available} worn={available.map(i => i.id)} />
+        <div className="today-reason">
+          {!pending && <span>Add a top and bottom or a dress to get outfits.</span>}
+          {wait}
+        </div>
+      </>}
     {!first && <section className="today-panel">
       <Notice onRetry={retry}>{fetchProblem}</Notice>
       <Notice onRetry={refresh}>{problem !== fetchProblem && problem}</Notice>
       {current && <>
-        <Items {...{ items, worn, occasion, category, open, choices }} change={changeItems} />
-        <div role="status">{wrapped && "That's all of them. Back to the first."}</div>
-        {!!outfits?.length && items.length > 1 && <Another onClick={() => show(index + 1)} />}
+        <div className="today-tools">
+          <Items {...{ items, worn, occasion, category, open, choices, owned }} change={changeItems} />
+          {items.length === 1 && !pending && add}
+          {!!outfits?.length && items.length > 1 && <Another onClick={() => show(index + 1)} />}
+        </div>
+        {wrapped && <div className="today-wrap" role="status">That’s all of them. Back to the first.</div>}
       </>}
-      {outfits && (!current || items.length === 1) && (pending
-        ? <p role="status">Getting your clothes ready</p>
-        : <>
-          <p>{items.length === 1 ? 'Add more clothes to try more outfits.' : 'Add a top and bottom or a dress to get outfits.'}</p>
-          <AddClothes />
-        </>)}
+      {outfits && !current && !pending && add}
+      {photo?.baseUrl && (current ? worn : available).map(i => i.layer.status === 'failed' &&
+        <PhotoTile key={i.id} item={i} onPerson />)}
       {(current || outfits) && <PhotoNote photo={photo} />}
       {(current ? worn : available).map(item => item.problem && <Notice key={item.id}>{item.problem}</Notice>)}
     </section>}
@@ -90,13 +100,15 @@ export function Today() {
   const date = localDate()
   if (state && items.length) {
     return <Daily key={date + closetKey(items) + chosen} photo={state.photo}
-      {...{ items, available, date, chosen, changeOccasion }} />
+      {...{ owned, items, available, date, chosen, changeOccasion }} />
   }
 
-  return <main className="today kit-split">
+  const reading = available.some(i => i.reading !== 'failed')
+  return <main className="today kit-split" data-preview={reading} data-note={!state?.photo}>
     <header><h1>Wear this today</h1></header>
-    {state && available.length > 0 &&
-      <Stage photo={state.photo} items={available} worn={available.map(i => i.id)} />}
+    {reading && <Finding items={available} wait={<Wait state={state} />} />}
+    {state && !reading && !!available.length &&
+      <Stage photo={null} items={available} worn={available.map(i => i.id)} />}
     <section className="today-panel">
       <Notice onRetry={refresh}>{problem}</Notice>
       {!state && !problem && <p role="status">Opening your closet…</p>}

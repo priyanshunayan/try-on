@@ -3,7 +3,7 @@ import { opinion } from '../../../../shared/style.ts'
 import { api, ApiProblem, type Item, type Occasion, type Suggestion } from '../../kit/index.ts'
 import { readToday, remember, sameItems } from './outfit.ts'
 
-type Selection = { current?: Suggestion; index: number; wrapped?: boolean }
+type Selection = { current?: Suggestion; index: number; wrapped?: boolean; opinionState?: 'asking' | 'answered' }
 
 export function withSuggestions(current: Suggestion | undefined, outfits: Suggestion[]): Selection {
   if (!current) return { current: outfits[0], index: 0 }
@@ -16,12 +16,32 @@ export function atIndex(outfits: Suggestion[], next: number): Selection {
   return { index, current: outfits[index], wrapped }
 }
 
+export function swap(chosen: Item[], occasion: Occasion, index: number, outfits?: Suggestion[]): Selection {
+  const itemIds = chosen.map(i => i.id)
+  const match = outfits?.findIndex(o => sameItems(o.itemIds, itemIds)) ?? -1
+  if (outfits && match >= 0) return atIndex(outfits, match)
+  return { index, opinionState: 'asking', current: { itemIds, occasion, reason: opinion(chosen, occasion) } }
+}
+
+export function askStylist(outfit: Suggestion, done: (reason: string) => void) {
+  let active = true
+  const timer = setTimeout(async () => {
+    const { reason } = await api.getOpinion(outfit.itemIds, outfit.occasion).catch(() => outfit)
+    if (active) done(reason || outfit.reason)
+  }, 600)
+  return () => {
+    active = false
+    clearTimeout(timer)
+  }
+}
+
 export function useOutfits(items: Item[], date: string, chosen?: Occasion) {
   const [selection, setSelection] = useState(() => {
     const stored = readToday(items, date)
-    return withSuggestions(chosen && chosen !== stored?.occasion ? undefined : stored, [])
+    const current = stored && (!chosen || chosen === stored.occasion) ? stored : undefined
+    return withSuggestions(current, [])
   })
-  const { current, index, wrapped } = selection
+  const { index, wrapped, current, opinionState } = selection
   const occasion = chosen ?? current?.occasion ?? 'everyday'
   const [outfits, setOutfits] = useState<Suggestion[]>()
   const [problem, setProblem] = useState('')
@@ -33,7 +53,11 @@ export function useOutfits(items: Item[], date: string, chosen?: Occasion) {
     api.getSuggestions({ occasion, count: 8 }).then(({ outfits }) => {
       if (!active) return
       setOutfits(outfits)
-      setSelection(prev => withSuggestions(prev.current, outfits))
+      setSelection(prev => {
+        const next = withSuggestions(prev.current, outfits)
+        if (prev.opinionState !== 'asking') return next
+        return next.index < 0 ? prev : atIndex(outfits, next.index)
+      })
     }, error => {
       if (active) setProblem(error instanceof ApiProblem ? error.message : "Couldn't get outfits. Try again.")
     })
@@ -44,16 +68,25 @@ export function useOutfits(items: Item[], date: string, chosen?: Occasion) {
     if (current) remember(current, date)
   }, [current, date])
 
+  useEffect(() => {
+    if (opinionState !== 'asking' || !current || (!outfits && !problem)) return
+    return askStylist(current, reason => {
+      setSelection(prev => prev.current === current
+        ? { ...prev, opinionState: 'answered', current: { ...current, reason } }
+        : prev)
+    })
+  }, [opinionState, current, outfits, problem])
+
   function changeItems(chosen: Item[]) {
     const itemIds = chosen.map(i => i.id)
     if (!current || !itemIds.length || sameItems(current.itemIds, itemIds)) return
-    setSelection({ index, current: { occasion, itemIds, reason: opinion(chosen, occasion) } })
+    setSelection(swap(chosen, occasion, index, outfits))
   }
 
-  function show(next: number) {
+  function show(next: number, paint = true) {
     if (!outfits?.length) return
     setSelection(atIndex(outfits, next))
-    setWipe(n => n + 1)
+    if (paint) setWipe(n => n + 1)
   }
 
   function retry() {
@@ -61,5 +94,5 @@ export function useOutfits(items: Item[], date: string, chosen?: Occasion) {
     setAttempt(n => n + 1)
   }
 
-  return { current, index, wrapped, outfits, occasion, problem, wipe, changeItems, show, retry }
+  return { current, index, wrapped, opinionState, outfits, occasion, problem, wipe, changeItems, show, retry }
 }

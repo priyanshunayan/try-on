@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import type { Item, Suggestion } from '../../kit/index.ts'
+import { api, type Item, type Suggestion } from '../../kit/index.ts'
 import { closetKey, localDate, ranked, readToday, remember, switchBase } from './outfit.ts'
-import { atIndex, withSuggestions } from './useOutfits.ts'
+import { askStylist, atIndex, swap, withSuggestions } from './useOutfits.ts'
 
 function item(category: Item['category'], changes: Partial<Item> = {}): Item {
   return {
@@ -18,7 +18,50 @@ const bag = item('bag')
 const date = '2026-01-02'
 const outfit: Suggestion = { itemIds: ['top', 'bottom'], occasion: 'work', reason: '' }
 
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+it('reuses the suggestion after a swap, even when the items are in a different order', () => {
+  const suggested = { ...outfit, reason: 'Wear the shirt open.' }
+  expect(swap([bottom, top], 'work', 2, [suggested])).toEqual(atIndex([suggested], 0))
+})
+
+it('keeps a reason for saving and asks only after the last swap settles', async () => {
+  vi.useFakeTimers()
+  const request = vi.spyOn(api, 'getOpinion').mockResolvedValue({ reason: 'Keep the bag.' })
+  const done = vi.fn()
+  const cancel = askStylist(outfit, done)
+  await vi.advanceTimersByTimeAsync(500)
+  cancel()
+  const next = swap([top, bottom, bag], 'work', 1, [outfit])
+  expect(next.opinionState).toBe('asking')
+  expect(next.current?.reason).toBeTruthy()
+  askStylist(next.current!, done)
+  await vi.advanceTimersByTimeAsync(599)
+  expect(request).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(1)
+  expect(request).toHaveBeenCalledExactlyOnceWith(['top', 'bottom', 'bag'], 'work')
+  expect(done).toHaveBeenCalledExactlyOnceWith('Keep the bag.')
+})
+
+it('ignores a late answer after leaving an outfit and falls back if the next request fails', async () => {
+  vi.useFakeTimers()
+  const late = Promise.withResolvers<{ reason: string }>()
+  vi.spyOn(api, 'getOpinion').mockReturnValueOnce(late.promise).mockRejectedValueOnce(new Error())
+  const done = vi.fn()
+  const cancel = askStylist(outfit, done)
+  await vi.advanceTimersByTimeAsync(600)
+  cancel()
+  const next = swap([dress, bag], 'evening', 0).current!
+  askStylist(next, done)
+  await vi.advanceTimersByTimeAsync(600)
+  late.resolve({ reason: 'Too late.' })
+  await vi.runAllTimersAsync()
+  expect(done).toHaveBeenCalledExactlyOnceWith(next.reason)
+})
 
 it('uses the local calendar date near both ends of a day', () => {
   expect(localDate(new Date(2026, 0, 2, 0, 1))).toBe(date)

@@ -242,9 +242,12 @@ flowchart LR
 
 - If the outfit has no top, bottom or shoes, the browser uses the plain ones from the base.
 - If the outfit has a jacket, the browser uses its clip on the top or dress.
-- A bag or an accessory has no layer. It shows as a small picture next to the visitor. Sunglasses are not put on the face, because Swish never changes the face.
-- An item without a ready layer also shows as a small picture.
+- Bags and accessories have no layer. Swish never changes the face. Today includes these items and clothes still being prepared in the row of buttons below the photo. Other screens show them beside the visitor.
 - The browser loads all pictures of the new outfit before it shows them. Thus the visitor does not see half an outfit.
+
+On Today, the photo fills the top of a phone or the left side of a wide screen. The browser extends the empty sides of the studio background to fill the panel. All the layers share one frame, including when the visitor enlarges the outfit. The full-screen dialog keeps the close button in place as the photo zooms and returns focus when it closes. Without a base, Today lays out the clothes instead.
+
+Finding an outfit uses the same space as the photo. Below it, Today leaves room for the whole sentence and the kit’s `Wait` message. While the photo or clothes are being prepared, `Wait` uses `waitSeconds` from the server and says whether Swish can close. The photo stays the same size across suggestions.
 
 ## How Swish chooses outfits
 
@@ -278,7 +281,9 @@ The code accepts an outfit only if all of these are true:
 
 If one sentence breaks the copy rules, Swish uses a sentence from the rules. Swish does not store anything about the visitor's colouring.
 
-After a swap, the AI gives an honest opinion of the new outfit.
+The stylist gets a limit of 14 words for one sentence. The server rejects sentences longer than 130 characters.
+
+After a swap, Today reuses the sentence from a matching suggestion. For any other outfit, `useOutfits` stores a sentence from `opinion()` immediately so the visitor can save the outfit. It shows “Checking the outfit…” and waits 600 ms after the last swap before calling `api.getOpinion`. The answer replaces the stored sentence. If the request fails, Today shows the sentence from the rules. Changing the outfit or occasion or leaving Today cancels the timer and discards late replies.
 
 Swish keeps AI answers in memory until the end of the UTC day. The same question does not cost money again. It does not keep answers from the rules, so the next visit can ask the AI again.
 
