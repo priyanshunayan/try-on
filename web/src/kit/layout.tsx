@@ -12,18 +12,34 @@ const tabs = [
 
 type ShellProps = { children: ReactNode; nav?: boolean; className?: string }
 
+function Brand() {
+  return <div className="kit-brand" hidden>
+    <a href="/">
+      <svg aria-hidden="true" viewBox="0 0 100 100" fill="currentColor">
+        {[0, 60, 120, 180, 240, 300].map(angle => (
+          <ellipse key={angle} cx="50" cy="25" rx="15" ry="24" transform={`rotate(${angle} 50 50)`} />
+        ))}
+        <circle cx="50" cy="50" r="13" fill="var(--red)" />
+      </svg>
+      Swish
+    </a>
+  </div>
+}
+
 export function Shell({ children, nav = true, className = '' }: ShellProps) {
   const [path] = useLocation()
   const active = tabs.findIndex(({ href }) => path === href || path.startsWith(href + '/'))
   const screen = useTabSlide(path, active)
   return <div className={`kit-shell ${nav ? 'kit-with-nav' : ''} ${className}`}>
-    {nav ? <div ref={screen}>{children}</div> : children}
+    {!nav && path.startsWith('/start/') && <Brand />}
     {nav && <nav aria-label="Main" className="kit-nav">
+      <Brand />
       {tabs.map(({ href, label }, index) => <Link key={href} href={href}
         className={href === '/buy' ? 'kit-buy' : undefined} aria-current={active === index ? 'page' : undefined}>
         {label}<TabMarker active={active === index} />
       </Link>)}
     </nav>}
+    {nav ? <div ref={screen} className="kit-screen">{children}</div> : children}
   </div>
 }
 

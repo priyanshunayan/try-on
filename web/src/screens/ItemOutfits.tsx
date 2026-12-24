@@ -16,7 +16,7 @@ export function ItemOutfits({ id }: { id: string }) {
   const wishlist = item?.list === 'wishlist'
   const back = wishlist ? '/closet?tab=wishlist' : '/closet'
 
-  return <main className="item-outfits">
+  return <main className="item-outfits kit-split">
     <header>
       <div className="item-tools">
         <Button variant="plain" aria-label="Close" onClick={() => navigate(back, { replace: true })}>

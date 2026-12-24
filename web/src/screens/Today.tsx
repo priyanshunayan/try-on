@@ -51,7 +51,7 @@ function Daily({ items, available, photo, date, chosen, changeOccasion }: Props)
     show(i)
   }
 
-  return <main className={first ? 'today today-first' : 'today'}>
+  return <main className={first ? 'today kit-split today-first' : 'today kit-split'}>
     <header>
       {!first && <h1>Wear this today</h1>}
       <Controls occasion={occasion} change={changeOccasion} current={current} />
@@ -91,7 +91,7 @@ export function Today() {
       {...{ items, available, date, chosen, changeOccasion }} />
   }
 
-  return <main className="today">
+  return <main className="today kit-split">
     <header><h1>Wear this today</h1></header>
     {state && available.length > 0 &&
       <Stage photo={state.photo} items={available} worn={available.map(i => i.id)} />}
