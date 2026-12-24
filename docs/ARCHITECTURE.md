@@ -42,13 +42,15 @@ flowchart LR
     end
   end
   subgraph OpenAI
-    luna["gpt-6-luna reads and ranks"]
+    luna["gpt-6-luna reads items"]
+    sol["gpt-6.2-sol styles outfits"]
     flare["gpt-image-2.6-flare draws"]
   end
   web -->|"HTTPS"| api
   api --> db
   api --> files
-  api -->|"rank outfits"| luna
+  api -->|"suggest outfits"| sol
+  api -->|"judge a swap"| luna
   db -->|"waiting jobs"| queue
   queue -->|"results"| db
   queue -->|"results"| files
@@ -78,7 +80,7 @@ The design has these limits:
 | `server/jobs.ts` | The job queue |
 | `server/budget.ts` | The daily AI spend limit |
 | `server/closet.ts`, `server/outfits.ts` | Photos, items, suggestions and saved outfits |
-| `server/ai` | Item reading, outfit rules and outfit ranking |
+| `server/ai` | Item reading, the AI stylist and the backup rules |
 | `server/tryon` | Bases, layers and all image work |
 
 `server/contracts.ts` defines the interfaces for the stylist and the try-on code. The tests use fake versions of both, so they do not call OpenAI.
