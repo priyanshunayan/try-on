@@ -18,7 +18,7 @@ type Props = {
 export function Preview({ current, outfits = [], index, show, wipe, items, preload, photo, first, finish }: Props) {
   useEffect(() => {
     if (!first) return
-    const timer = window.setTimeout(finish, 2400)
+    const timer = window.setTimeout(finish, 4200)
     return () => window.clearTimeout(timer)
   }, [first, finish])
 

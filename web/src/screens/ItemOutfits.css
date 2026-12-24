@@ -48,7 +48,7 @@
 .item-stage {
   background: var(--paper);
   padding-inline: 0;
-  height: clamp(260px, calc(100dvh - 480px - env(safe-area-inset-bottom)), 520px);
+  height: clamp(260px, calc(100dvh - 524px - env(safe-area-inset-bottom)), 520px);
 }
 .item-stage .kit-frame { width: min(90%, 66.6667cqh); }
 .item-stage .kit-extras .kit-photo { width: 76px; }
