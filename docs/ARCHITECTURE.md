@@ -371,7 +371,7 @@ flowchart LR
 - `fly.toml` sets the region, the memory and the contact address on the privacy page.
 - `OPENAI_API_KEY` is a Fly secret. It is not in the image or in Git.
 - The machine has 2 GB of memory. The image worker alone needs about 800 MB, and 1 GB was not sufficient.
-- The machine has 8 shared CPUs. On 1 shared CPU, Fly slowed the image work, and 3 items needed about 98 seconds.
+- The machine has 8 shared CPUs. On 1 shared CPU, Fly slowed the image work, and 3 items needed about 98 seconds. On 8 shared CPUs, they needed about 44 seconds.
 - The machine always runs, so jobs can finish after the visitor closes the page.
 - A deploy does not change the volume.
 - `scripts/backup.ts` copies the database and the pictures together. No schedule runs it now.
