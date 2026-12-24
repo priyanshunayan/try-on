@@ -6,12 +6,15 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/dev.ts",
     "dev:server": "node --watch --env-file-if-exists=.env server/index.ts",
     "dev:web": "vite",
-    "build": "vite build",
+    "build": "node --env-file-if-exists=.env scripts/build.ts",
     "start": "node --env-file-if-exists=.env server/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --configLoader native",
+    "backup": "node --env-file-if-exists=.env scripts/backup.ts",
+    "e2e": "npm run build && node tests/e2e.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",
