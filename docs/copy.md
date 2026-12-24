@@ -28,16 +28,25 @@
 - **clothes.busy:** Getting clothes ready…
 - **clothes.uploading:** Keep Swish open until your photos finish uploading.
 - **clothes.wait:** Ready in about 40 seconds. You can close Swish. We'll keep going.
-- **clothes.limit:** We've reached today's limit. The rest of your clothes will be ready tomorrow.
+- **clothes.limit:** We’ve reached today’s limit. You can close Swish. We’ll finish tomorrow.
 - **clothes.button:** Show me an outfit
 - **first.title:** Here's your first outfit
 - **first.body:** 5 items from your closet
 ## Today
 - **today.title:** Wear this today
-- **today.occasion:** For work
+- **today.occasion:** Everyday / For work / Evening / Weekend
+- **today.finding:** Finding an outfit for you…
+- **today.wait:** Ready in about 40 seconds. You can close Swish. We’ll keep going.
+- **today.swap:** Checking the outfit…
 - **today.reason:** The cream jeans make the yellow jacket stand out.
-- **today.hint:** Tap an item to change it
-- **today.button:** Show another outfit
+- **today.button:** Another (phones) / Show another outfit (larger screens)
+- **today.button.label:** Show another outfit
+- **today.items.label:** Tap an item to change it
+- **today.add:** Add items / Add shoes / Add sunglasses
+- **today.photo:** Add a photo to see this on you
+- **today.zoom:** Enlarge outfit / Enlarged outfit / Close
+- **today.save:** Save outfit
+- **today.wrap:** That’s all of them. Back to the first.
 - **nav:** Today / Closet / Should I buy this?
 ## Change an item (a tray over Today; tapping a jacket changes the outfit straight away)
 - **change.title:** Change your jacket

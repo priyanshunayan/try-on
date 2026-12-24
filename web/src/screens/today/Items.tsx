@@ -10,7 +10,6 @@ const nouns = { jacket: 'jacket', top: 'shirt', bottom: 'trousers', dress: 'dres
 const add = { jacket: 'Add a jacket', shoes: 'Add shoes', bag: 'Add a bag', accessory: 'Add an accessory' }
 
 type Props = {
-  concept: string
   owned: Item[]
   items: Item[]
   worn: Item[]
@@ -21,9 +20,8 @@ type Props = {
   change: (chosen: Item[]) => void
 }
 
-export function Items({ concept, owned, items, worn, occasion, category, open, choices, change }: Props) {
+export function Items({ owned, items, worn, occasion, category, open, choices, change }: Props) {
   const [menu, setMenu] = useState(false)
-  const edit = concept === 'c'
   const extras = (['jacket', 'shoes', 'bag', 'accessory'] as const).filter(slot =>
     !worn.some(i => i.category === slot) && items.some(i => i.category === slot))
   const missing = (['shoes', 'accessory'] as const).filter(slot => !owned.some(i => i.category === slot))
@@ -38,30 +36,29 @@ export function Items({ concept, owned, items, worn, occasion, category, open, c
     const item = worn.find(i => i.category === slot)
     if (!item) return null
     return <button key={slot} type="button" className="kit-item" aria-label={labels[slot]} title={item.name}
-      data-category={slot} data-cutout={item.cutOut} aria-haspopup="dialog" onClick={() => open(slot)}>
+      data-cutout={item.cutOut} aria-haspopup="dialog" onClick={() => open(slot)}>
       <img src={item.photoUrl} alt="" />
       {item.tidying && <PaintedEdge />}
-      {edit && item.name}
     </button>
   })
 
   return <>
-    {!edit && <div className="today-items" role="group" aria-label="Tap an item to change it">{tiles}</div>}
-    {(edit || more) && <Button className="today-more" variant="plain" aria-haspopup="dialog"
-      aria-label={edit ? 'Change an item' : 'Add items'} onClick={() => setMenu(true)}>
-      {edit ? 'Change an item' : <><span aria-hidden="true">+</span><span>Add items</span></>}
-    </Button>}
-    <Tray open={menu || !!category} title={title || (edit ? 'Change an item' : 'Add items')}
+    <div className="today-items" role="group" aria-label="Tap an item to change it">{tiles}
+      {more && <Button className="today-more" variant="plain" aria-haspopup="dialog"
+        aria-label="Add items" onClick={() => setMenu(true)}>
+        <span aria-hidden="true">+</span><span>Add items</span>
+      </Button>}
+    </div>
+    <Tray open={menu || !!category} title={title || 'Add items'}
       onClose={() => { open(); setMenu(false) }}>
-      {!category ? <>
-        {edit && <div className="today-choices">{tiles}</div>}
+      {!category ?
         <div className="today-links">
           {extras.map(slot => <Button key={slot} variant="secondary" onClick={() => open(slot)}>{add[slot]}</Button>)}
           {missing.map(slot => <Link key={slot} className="today-link" href="/start/clothes?from=today">
             {slot === 'shoes' ? 'Add shoes' : 'Add sunglasses'}
           </Link>)}
         </div>
-      </> : <>
+      : <>
         <div className="today-choices" key={category}>
           {choices.map((item, i) => <div key={item.id}>
             <ItemTile item={item} selected={item === selected} onClick={() => change([...other, item])} />

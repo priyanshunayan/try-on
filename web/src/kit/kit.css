@@ -320,6 +320,7 @@ body:has(.kit-tray[open]) { overflow: hidden; }
 .kit-flat-item { position: absolute; inset: 0; background: none; border: none; border-radius: 12px; }
 body:has(.kit-closeup[open]) { overflow: hidden; }
 .kit-enlarge {
+  z-index: 2;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -342,17 +343,17 @@ body:has(.kit-closeup[open]) { overflow: hidden; }
   border: 0;
   background: #eef0f2;
   overflow: clip;
-  touch-action: pinch-zoom;
+  touch-action: none;
   cursor: zoom-out;
   user-select: none;
   -webkit-user-select: none;
 }
 .kit-closeup[open] { display: grid; grid-template-columns: 100%; place-items: center; container-type: size; }
 .kit-closeup .kit-frame {
+  transition: none;
   width: min(66.6667cqh, 155cqw);
   border-radius: 0;
   box-shadow: none;
-  transform-origin: top left;
   pointer-events: none;
 }
 .kit-closeup .kit-button {
@@ -373,4 +374,24 @@ body:has(.kit-closeup[open]) { overflow: hidden; }
   padding: 12px;
   pointer-events: all;
   color: var(--muted);
+}
+
+/* Stretch the empty edges of the studio photo and feather them into the original. */
+.kit-portrait { overflow: visible; }
+.kit-portrait::before,
+.kit-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0 88% 0 auto;
+  z-index: 1;
+  width: max(20%, 75cqw - 38%);
+  background: var(--studio-photo) left / 900% 100% no-repeat;
+  mask-image: linear-gradient(to left, transparent, black 8cqh);
+  pointer-events: none;
+}
+.kit-portrait::after {
+  left: 88%;
+  right: auto;
+  background-position: right;
+  mask-image: linear-gradient(to right, transparent, black 8cqh);
 }

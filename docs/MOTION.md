@@ -16,13 +16,15 @@ The brushstroke is Swish's signature. It paints things in, points at what change
 |---|---|
 | Our drawings | A light breeze moves hair, hems, scarves and hanging clothes. A slow gust passes across. Faces, hands and photos of real people never move. Trousers and shoes stay still too. `Breeze` with a mask per drawing, painted by `scripts/wind.ts` |
 | Landing page | She changes through five outfits in a slow loop: 2.6 s to enjoy each one, 1.6 s for the wipe to the next. It stops off screen and with reduced motion, and can be paused with the keyboard |
-| Finding an outfit | Clothes from your closet swing together on hangers. One stays while another slips back and the next drops into place. The outfit takes over as soon as it’s ready |
+| Finding an outfit | Clothes from your closet swing together on hangers. One stays while another slips back and the next drops into place. The outfit takes over in the same space. The time estimate and advice about closing Swish sit below the photo |
 | First outfit | The brushstroke sweeps across and the outfit is painted in behind it. 1.5 s, once |
-| Swapping an item | The new item drops in about 14 px from above, settles, and a thin brushstroke flicks behind the person. The rest of the outfit does not move. The tapped tile dips |
-| Show another outfit | A stroke wipes across and the next outfit appears behind it; the reason line changes with it |
-| Swiping outfits | The person follows the finger with a slight tilt, the next outfit already peeking in. A flick carries its speed. At the end it resists and comes back. Arrow keys and buttons do the same thing |
+| Swapping an item | The new item drops in 20 px from above, settles, and a thin brushstroke flicks behind the person. The rest of the outfit does not move. The tapped tile dips |
+| Checking a swap | A small brushstroke paints in below “Checking the outfit…”. The answer writes in where the message was. Returning to a suggestion shows its sentence immediately |
+| Enlarging an outfit | The whole photo grows from its position in 420 ms. Double tap or pinch to zoom and drag to move around. Tap, swipe down, press Escape or choose Close to return. With reduced motion the size changes immediately |
+| Another | A stroke wipes across and the next outfit appears behind it. The sentence changes with it |
+| Swiping outfits | The person follows the finger with a slight tilt, the next outfit already peeking in. A flick carries its speed. On Today a forward swipe from the last outfit returns to the first. Arrow keys work too. Swiping never opens the enlarged photo |
 | Switching tabs | The bar's marker is a small brushstroke that repaints itself under the new tab. The screen slides a little in the direction of the tab. Scroll positions are kept |
-| Tray | Rises from the bottom and can be dragged down to close; the person moves up a little to stay visible |
+| Tray | Rises from the bottom and can be dragged down to close; on phones the photo scales down from the top to keep the outfit visible |
 | Saving | The heart fills like a dab of paint, with one small ring |
 | Reading an item | A hanger swings gently above the photo; the name writes itself in when known |
 | Getting an item ready | A line of paint slowly goes round the tile's edge while work is under way. It never shows a percentage or pretends to know how long is left |

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Item } from '../../kit/index.ts'
 import { BrushStroke, Hanger } from '../../kit/motion/index.ts'
 import './Finding.css'
@@ -21,19 +22,20 @@ function picks(items: Item[]) {
 export function Hanging({ items }: { items: Item[] }) {
   const clothes = picks(items)
   return <div className="finding-clothes" aria-hidden="true">
-    {clothes.map((item, i) => <div className="finding-piece" data-swap={clothes.length === 3 && i > 0} key={item.id}>
+    {clothes.map((item, i) => <div className="finding-item" data-swap={clothes.length === 3 && i > 0} key={item.id}>
       <Hanger />
       <div className="kit-photo" data-cutout={item.cutOut}><img src={item.photoUrl} alt="" /></div>
     </div>)}
   </div>
 }
 
-export function Finding({ items }: { items: Item[] }) {
+export function Finding({ items, wait }: { items: Item[]; wait: ReactNode }) {
   return <>
     <div className="kit-stage finding"><Hanging items={items} /></div>
     <div className="today-reason finding-copy" role="status">
       <span>Finding an outfit for you…</span>
       <BrushStroke mode="still" />
+      {wait}
     </div>
   </>
 }

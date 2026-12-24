@@ -51,6 +51,6 @@ export function Another({ onClick }: { onClick: () => void }) {
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 6h2c6 0 7 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.5 5-3.5m4-5C15.5 7 17 6 19 6h2m-3-3 3 3-3 3" />
     </svg>
-    <span>Show another outfit</span>
+    <span className="today-short">Another</span><span className="today-full">Show another outfit</span>
   </Button>
 }

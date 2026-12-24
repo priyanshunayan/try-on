@@ -47,12 +47,20 @@
     transform-origin: top;
     transform: scale(.7);
   }
-  .today-a:has(.kit-tray[open]) .kit-stage .kit-frame { transform: translateY(4%) scale(.74); }
-  .today:has(.kit-tray[open]) .kit-enlarge svg { display: none; }
-  .today-c:has(.kit-tray[open]) .today-reason { transform: translateY(-12%); }
-  .today:has(.kit-tray[open]) .today-items { visibility: hidden; }
+  .today:has(.kit-tray[open]) .kit-stage .kit-frame { transform: scale(.8); }
+  .today:has(.kit-tray[open]) .kit-portrait [role="img"]::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - .5px);
+    left: calc(50% - 80cqw);
+    width: 160cqw;
+    height: 30%;
+    background: var(--studio-photo) left bottom / 900% 1200%;
+  }
+  .today:has(.kit-tray[open]) :is(.kit-enlarge svg, .today-items, .today-another) { visibility: hidden; }
+
   @media (prefers-reduced-motion: no-preference) {
-    .today .kit-flat, .today-c .today-reason { transition: transform var(--motion-move) var(--ease-out); }
+    .today .kit-flat { transition: transform var(--motion-move) var(--ease-out); }
   }
 }
 @media (min-width: 900px) and (orientation: landscape) {
