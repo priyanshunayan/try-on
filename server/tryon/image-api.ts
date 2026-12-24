@@ -9,12 +9,12 @@ function isRefusal(error?: { code?: string; type?: string; message?: string }) {
   return /rejected by (?:our |the )?safety system|violates (?:our |the )?content polic/i.test(error.message ?? '')
 }
 
-export async function edit(config: AiConfig, kind: 'base' | 'layer', images: Buffer[], prompt: string) {
+export async function edit(config: AiConfig, kind: 'base' | 'layer' | 'iron', images: Buffer[], prompt: string) {
   const response = await fetch('https://api.openai.com/v1/images/edits', {
     method: 'POST',
     headers: { authorization: `Bearer ${config.apiKey}`, 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: 'gpt-image-2.6-flare', quality: 'low', size: '1024x1536',
+      model: 'gpt-image-2.6-flare', quality: 'low', size: kind === 'iron' ? '1024x1024' : '1024x1536',
       output_format: 'png', background: 'opaque', prompt,
       images: images.map(image => ({ image_url: `data:image/jpeg;base64,${image.toString('base64')}` })),
     }),

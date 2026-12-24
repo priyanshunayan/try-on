@@ -28,9 +28,10 @@ beforeEach(async () => {
   suggest.mockClear()
   const stylist = createFakeStylist()
   stylist.suggest = suggest
-  stylist.readItem = async () => ({
-    name: 'Dress', category: 'dress', colours: ['blue'], pattern: 'plain', formality: 2, warmth: 2,
-  })
+  stylist.readItems = async () => [{
+    tags: { name: 'Dress', category: 'dress', colours: ['blue'], pattern: 'plain', formality: 2, warmth: 2 },
+    studio: true, turn: 0, box: [0, 0, 1000, 1000],
+  }]
   const services = { store, stylist, tryOn: createFakeTryOn() }
   app = buildApp(services)
   const session = await app.inject({ method: 'POST', url: '/api/session' })
@@ -94,7 +95,7 @@ test('only today and the preceding two UTC dates affect avoidance and caching', 
 })
 
 test('styling spends money without consuming the visitor job quota and rules-only results are never cached', async () => {
-  for (let i = 0; i < 59; i++) await store.budget.run(visitor, 'layer', async () => {})
+  for (let i = 0; i < 99; i++) await store.budget.run(visitor, 'layer', async () => {})
   await get()
   expect(store.budget.available(visitor, 'layer')).toBe(true)
   await store.budget.run(visitor, 'layer', async () => {})

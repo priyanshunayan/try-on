@@ -20,7 +20,7 @@ const bottom: Item = { ...top, id: '2', category: 'bottom', name: 'Jeans' }
 
 function visit(path: string, state: Partial<State> = {}) {
   vi.mocked(useSwish).mockReturnValue({
-    state: { items: [], outfits: [], photo: null, aiAvailable: true, ...state },
+    state: { items: [], outfits: [], photo: null, aiAvailable: true, waitSeconds: 0, ...state },
     loading: false, problem: null, refresh: vi.fn(), update: vi.fn(),
   })
   return renderToStaticMarkup(<Router ssrPath={path}>

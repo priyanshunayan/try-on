@@ -1,3 +1,4 @@
+import { distance, match } from '../../../../shared/style.ts'
 import { OCCASIONS, type Category, type Item, type Occasion, type Suggestion } from '../../kit/index.ts'
 
 export function localDate(now = new Date()) {
@@ -36,29 +37,16 @@ export function remember(outfit: Suggestion, date: string) {
 // Match the inputs the stylist sees. Preparing a layer or saving a favourite
 // shouldn't replace the suggestions while someone is trying on clothes.
 export function closetKey(items: Item[]) {
-  return JSON.stringify(items.map(i => [i.id, i.name, i.category, i.colours, i.pattern, i.formality, i.warmth]))
+  return JSON.stringify(items.map(i => [i.id, i.name, i.category, i.colours, i.pattern, i.formality, i.warmth, i.fit]))
 }
-
-const neutral = new Set(['black', 'white', 'cream', 'grey', 'gray', 'navy', 'beige', 'brown', 'tan'])
-const formality = { weekend: 1, everyday: 2, work: 4, evening: 5 }
 
 export function ranked(items: Item[], worn: Item[], category: Category, occasion: Occasion) {
   const rest = worn.filter(i => i.category !== category)
-  function score(item: Item) {
-    let cost = Math.abs(item.formality - formality[occasion])
-    for (const other of rest) {
-      const match = item.colours.some(colour => other.colours.includes(colour))
-      const muted = neutral.has(item.colours[0]!) || neutral.has(other.colours[0]!)
-      cost += match ? 0 : muted ? 1 : 3
-      cost += Math.abs(item.formality - other.formality)
-      if (category !== 'bag' && other.category !== 'bag') {
-        const allowance = category === 'jacket' || other.category === 'jacket' ? 2 : 0
-        cost += Math.max(0, Math.abs(item.warmth - other.warmth) - allowance)
-      }
-    }
-    return cost
-  }
-  return items.filter(i => i.category === category).sort((a, b) => score(a) - score(b))
+  const cost = (item: Item) => rest.reduce((sum, other) => {
+    const { clash, flair } = match(item, other)
+    return sum + clash - flair
+  }, distance(item, occasion))
+  return items.filter(i => i.category === category).sort((a, b) => cost(a) - cost(b))
 }
 
 export function switchBase(items: Item[], worn: Item[], occasion: Occasion) {

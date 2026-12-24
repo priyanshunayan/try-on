@@ -23,7 +23,7 @@ export function checkBudget(store: Store, visitor: string, kind: SpendKind) {
 }
 
 // Only accept route templates or job kinds. Provider errors may echo credentials or payloads.
-export function logFailure(source: { route: string } | { job: SpendKind }, attempt: number, error: unknown) {
+export function logFailure(source: { route: string } | { job: SpendKind | 'cut' }, attempt: number, error: unknown) {
   const message = error instanceof Error ? error.message : 'Unknown failure'
   const firstLine = message.split(/[\r\n]/, 1)[0]!
   const sensitive = /https?:\/\/|\/open\/|data:|<Buffer|\b(?:cookie|authorization|bearer|token|payload|api[_ -]?key|base64)\b|body\s*[:=]|swish=|sk-|[{\[]|[a-z0-9+/_=-]{32,}/i

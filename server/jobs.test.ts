@@ -1,16 +1,18 @@
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
+import sharp from 'sharp'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { ItemTags } from '../shared/types.ts'
 import { UserFacingError } from './contracts.ts'
-import type { PreparedLayer, Stylist, TryOn } from './contracts.ts'
-import { addItem, addPhoto, bodyPhoto, editItem, items } from './closet.ts'
-import { createWorker } from './jobs.ts'
+import type { FoundItem, PreparedLayer, Stylist, TryOn } from './contracts.ts'
+import { addItem, addPhoto, bodyPhoto, deleteItem, editItem, items } from './closet.ts'
+import { createWorker, waitSeconds } from './jobs.ts'
 import { Store } from './store.ts'
 
 const data = Buffer.from('stub')
 const tags: ItemTags = { name: 'Jeans', category: 'bottom', colours: ['blue'], pattern: 'plain', formality: 2, warmth: 3 }
+const found: FoundItem = { tags, studio: true, turn: 0, box: [0, 0, 1000, 1000] }
 let dir: string
 let store: Store
 let stylist: Stylist
@@ -25,7 +27,7 @@ beforeEach(() => {
   store = new Store(dir)
   store.db.exec("INSERT INTO visitors(id) VALUES ('a'), ('b')")
   stylist = {
-    async readItem() { return tags },
+    async readItems() { return [found] },
     async suggest() { return [] },
     judge() { return { buy: false, outfits: [], similarIds: [] } },
   }
@@ -34,6 +36,8 @@ beforeEach(() => {
       return { base: data, reference: input, meta: {}, defaults: { top: data, bottom: data, shoes: data } }
     },
     async prepareLayer({ reference }) { return { layer: reference } },
+    async cutOut() { return data },
+    async iron() { return data },
   }
   worker = createWorker({ store, stylist, tryOn }, 5)
 })
@@ -112,6 +116,7 @@ test('failed replacement keeps the old preview and reports a correctable problem
 })
 
 test('category changes during generation discard the old result and queue the new category', async () => {
+  tryOn.cutOut = async () => undefined
   addItem(store, 'a', data, 'closet')
   addPhoto(store, 'a', data)
   await batch()
@@ -137,10 +142,10 @@ test('temporary errors get two delayed retries and unreadable items never genera
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   addPhoto(store, 'a', data)
   addItem(store, 'a', data, 'closet')
-  stylist.readItem = vi.fn(async () => { throw new Error('internal error') })
+  stylist.readItems = vi.fn(async () => { throw new Error('internal error') })
   worker.start()
   await expect.poll(() => item().reading, { timeout: 3000 }).toBe('failed')
-  expect(stylist.readItem).toHaveBeenCalledTimes(3)
+  expect(stylist.readItems).toHaveBeenCalledTimes(3)
   expect(log.mock.calls.map(([line]) => JSON.parse(line))).toEqual(
     [1, 2, 3].map(attempt => ({ job: 'read', attempt, message: 'internal error' })),
   )
@@ -151,7 +156,7 @@ test('temporary errors get two delayed retries and unreadable items never genera
 test('job logs redact sensitive details echoed by providers', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   addItem(store, 'a', data, 'closet')
-  stylist.readItem = async () => { throw new Error('Failed: data:image/jpeg;base64,example') }
+  stylist.readItems = async () => { throw new Error('Failed: data:image/jpeg;base64,example') }
   await batch()
   expect(log).toHaveBeenCalledTimes(1)
   expect(log.mock.calls[0]![0]).not.toContain('data:image')
@@ -174,24 +179,24 @@ test('active reservations block a concurrent call, and actual spend persists', a
   addItem(store, 'a', data, 'closet')
   addItem(store, 'b', data, 'closet')
   store.budget.onSpend('base', 9.998)
-  const slow = Promise.withResolvers<ItemTags>()
-  stylist.readItem = () => slow.promise
+  const slow = Promise.withResolvers<FoundItem[]>()
+  stylist.readItems = () => slow.promise
   worker.start()
   const other = items(store, 'b')[0]!.reading
-  slow.resolve(tags)
+  slow.resolve([found])
   await worker.stop()
   expect(other).toBe('waiting')
   expect(store.budget.available('b')).toBe(true)
-  stylist.readItem = async () => {
+  stylist.readItems = async () => {
     store.budget.onSpend('read', 0.002)
-    return tags
+    return [found]
   }
   await batch()
   expect(store.budget.available('a')).toBe(false)
 })
 
-test('60 image jobs a day applies per visitor, and reading items carries on', async () => {
-  for (let i = 0; i < 60; i++) await store.budget.run('a', 'layer', async () => {})
+test('100 image jobs a day applies per visitor, and reading items carries on', async () => {
+  for (let i = 0; i < 100; i++) await store.budget.run('a', 'layer', async () => {})
   addItem(store, 'a', data, 'closet')
   addPhoto(store, 'a', data)
   addPhoto(store, 'b', data)
@@ -223,4 +228,63 @@ test('an older base that finishes after another upload is discarded', async () =
   await batch()
   expect(photo()).toMatchObject({ id: replacement.id, status: 'ready' })
   expect(files()).toHaveLength(5)
+})
+
+test('a screenshot becomes one item per picture, home photos are ironed, and deleting leaves no files', async () => {
+  const wide = await sharp({ create: { width: 200, height: 100, channels: 3, background: 'red' } }).jpeg().toBuffer()
+  const bag = { ...tags, name: 'Bag', category: 'bag' as const }
+  stylist.readItems = async () => [
+    { ...found, studio: false, turn: 90, box: [0, 0, 500, 1000] }, { ...found, tags: bag, box: [500, 0, 900, 500] },
+  ]
+  tryOn.cutOut = vi.fn(async photo => photo)
+  tryOn.iron = vi.fn(async () => Buffer.from('ironed'))
+  addItem(store, 'a', wide, 'closet')
+  await batch()
+  expect(items(store, 'a').map(i => [i.name, i.reading, i.tidying]).toSorted()).toEqual([['Bag', 'ready', true], ['Jeans', 'ready', true]])
+  for (let i = 0; i < 3; i++) await batch()
+  const [jeans] = items(store, 'a').filter(i => i.category === 'bottom')
+  expect(items(store, 'a').some(i => i.tidying)).toBe(false)
+  expect(store.read(basename(jeans!.photoUrl)).toString()).toBe('ironed')
+  expect(tryOn.iron).toHaveBeenCalledTimes(1)
+  const sizes = await Promise.all(vi.mocked(tryOn.cutOut).mock.calls.map(([photo]) => sharp(photo).metadata()))
+  expect(sizes.map(m => [m.width, m.height])).toEqual([[100, 100], [80, 50]])
+  expect(files()).toHaveLength(4)
+  store.transaction(() => { for (const { id } of items(store, 'a')) deleteItem(store, 'a', id) })
+  expect(files()).toEqual([])
+})
+
+test('a failed cut-out keeps the photo and never blocks the item', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  tryOn.cutOut = async () => { throw new UserFacingError('No') }
+  const { photoUrl } = addItem(store, 'a', data, 'closet')
+  await batch()
+  await batch()
+  expect(item()).toMatchObject({ photoUrl, reading: 'ready' })
+  expect(item().problem).toBeUndefined()
+  expect(item().tidying).toBeUndefined()
+})
+
+test('an older database gains cut-outs, and a second reading that fails keeps what is known', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  addItem(store, 'a', data, 'closet')
+  await batch()
+  store.db.exec("DELETE FROM jobs WHERE kind='cut'; ALTER TABLE items DROP COLUMN clean; PRAGMA user_version=1")
+  store.close()
+  store = new Store(dir)
+  worker = createWorker({ store, stylist, tryOn })
+  expect(item().reading).toBe('waiting')
+  stylist.readItems = vi.fn(async () => { throw new UserFacingError('Not clear.') })
+  await batch()
+  expect(stylist.readItems).toHaveBeenCalledWith(data, false)
+  expect(item()).toMatchObject({ reading: 'ready', name: 'Jeans' })
+})
+
+test('the wait covers the photo and every item that still needs a preview, then ends', async () => {
+  expect(waitSeconds(store, 'a')).toBe(0)
+  addItem(store, 'a', data, 'closet')
+  const alone = waitSeconds(store, 'a')
+  addPhoto(store, 'a', data)
+  expect(waitSeconds(store, 'a')).toBeGreaterThan(alone + 20)
+  for (let i = 0; i < 3; i++) await batch()
+  expect(waitSeconds(store, 'a')).toBe(0)
 })

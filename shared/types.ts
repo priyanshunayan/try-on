@@ -1,8 +1,8 @@
 // The contract between server and web. Change it only in its own reviewed commit.
 
-export const CATEGORIES = ['top', 'bottom', 'dress', 'jacket', 'shoes', 'bag'] as const
+export const CATEGORIES = ['top', 'bottom', 'dress', 'jacket', 'shoes', 'bag', 'accessory'] as const
 export type Category = (typeof CATEGORIES)[number]
-/** Categories that can be shown on the person's photo. Bags appear as a small picture instead. */
+/** Categories that can be shown on the person's photo. Bags and accessories appear as a small picture instead. */
 export const WEARABLE = ['top', 'bottom', 'dress', 'jacket', 'shoes'] as const satisfies readonly Category[]
 
 export const OCCASIONS = ['everyday', 'work', 'evening', 'weekend'] as const
@@ -22,6 +22,8 @@ export type ItemTags = {
   formality: 1 | 2 | 3 | 4 | 5
   /** 1 = hot weather, 5 = cold weather. */
   warmth: 1 | 2 | 3 | 4 | 5
+  /** Missing for items read before Swish looked at the fit. */
+  fit?: 'slim' | 'regular' | 'loose'
 }
 
 /** waiting -> working -> ready | failed. "none" = not started (no body photo yet, or not wearable). */
@@ -33,11 +35,15 @@ export type Item = ItemTags & {
   id: string
   list: ItemList
   inWash: boolean
-  /** The person's own photo of the item. */
+  /** The item without its background once that is ready, until then the person's own photo. */
   photoUrl: string
+  /** `photoUrl` has a transparent background. */
+  cutOut?: boolean
   /** Reading the photo to fill in the tags. Until "ready", tags are placeholders. */
   reading: WorkStatus
   layer: Layer
+  /** Its picture is being cut out or ironed. `photoUrl` changes when that is done. */
+  tidying?: boolean
   /** Plain sentence to show when reading or the layer has failed. */
   problem?: string
   createdAt: number
@@ -83,6 +89,8 @@ export type State = {
   outfits: Outfit[]
   /** False when today's AI budget is used up. Existing previews keep working. */
   aiAvailable: boolean
+  /** Roughly how long until every item can be tried on. 0 when nothing is on its way. */
+  waitSeconds: number
 }
 
 export type ApiError = { error: string; code: 'bad_request' | 'not_found' | 'too_large' | 'limit' | 'unavailable' }

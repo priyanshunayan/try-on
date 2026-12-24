@@ -17,7 +17,7 @@ const schema = `
   CREATE TABLE items(
     visitor TEXT NOT NULL REFERENCES visitors, id TEXT NOT NULL, image TEXT NOT NULL,
     list TEXT NOT NULL, inWash INTEGER NOT NULL DEFAULT 0, createdAt INTEGER NOT NULL,
-    name TEXT, category TEXT, tags TEXT, version INTEGER NOT NULL DEFAULT 1,
+    name TEXT, category TEXT, tags TEXT, version INTEGER NOT NULL DEFAULT 1, clean TEXT,
     PRIMARY KEY(visitor,id)
   );
   CREATE UNIQUE INDEX checking ON items(visitor) WHERE list='checking';
@@ -46,7 +46,14 @@ const schema = `
   CREATE TABLE spend(day TEXT NOT NULL, visitor TEXT REFERENCES visitors, kind TEXT NOT NULL,
     started INTEGER NOT NULL, micros INTEGER NOT NULL);
   CREATE INDEX daily ON spend(day,visitor);
-  PRAGMA user_version=1;
+  PRAGMA user_version=2;
+`
+
+// Version 2 adds item pictures without a background. Reading a photo again finds what needs turning or ironing.
+const addCleanPictures = `
+  ALTER TABLE items ADD COLUMN clean TEXT;
+  UPDATE jobs SET status='waiting',attempts=0,due=0 WHERE kind='read' AND status='ready';
+  PRAGMA user_version=2;
 `
 
 export class Store {
@@ -63,7 +70,8 @@ export class Store {
     this.db.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON')
     const version = this.db.prepare('PRAGMA user_version').get()!.user_version
     if (version === 0) this.transaction(() => this.db.exec(schema))
-    else if (version !== 1) throw new Error('Unsupported Swish database version')
+    else if (version === 1) this.transaction(() => this.db.exec(addCleanPictures))
+    else if (version !== 2) throw new Error('Unsupported Swish database version')
     this.budget = new Budget(this.db, dailyAiUsd)
   }
 
@@ -106,7 +114,7 @@ export class Store {
 
   owns(visitor: string, name: string) {
     return !!this.db.prepare(`
-      SELECT 1 FROM items WHERE visitor=? AND image=?
+      SELECT 1 FROM items WHERE visitor=? AND ? IN (image,clean)
       UNION ALL SELECT 1 FROM layers WHERE visitor=? AND ? IN (image,clip)
       UNION ALL SELECT 1 FROM photos WHERE visitor=? AND ? IN (base,top,bottom,shoes)
       LIMIT 1

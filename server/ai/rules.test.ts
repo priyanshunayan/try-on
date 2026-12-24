@@ -75,7 +75,8 @@ describe('outfit rules', () => {
     const reason = (items: StylistItem[]) => candidates({
       items, occasion: 'everyday', count: 1, mustInclude: yellow.id,
     })[0]?.reason
-    expect(reason([top, jeans, yellow])).toBe('The cream jeans make the yellow jacket stand out.')
+    const vest = item('v', 'top', { name: 'Yellow vest', colours: ['yellow'] })
+    expect(reason([vest, jeans, yellow])).toBe('The cream jeans make the yellow jacket stand out.')
     expect(reason([shirt, jeans, yellow])).toBe('The white shirt makes the yellow jacket stand out.')
   })
 
@@ -96,7 +97,7 @@ describe('outfit rules', () => {
   })
 
   it('builds suggestions and a verdict for 300 items in under 200 ms', () => {
-    const items = Array.from({ length: 300 }, (_, i) => item(String(i), CATEGORIES[i % 6]!))
+    const items = Array.from({ length: 300 }, (_, i) => item(String(i), CATEGORIES[i % CATEGORIES.length]!))
     const start = performance.now()
     const sets = outfits(items)
     const verdict = judge(bag, items)
@@ -105,6 +106,43 @@ describe('outfit rules', () => {
     expect(verdict.outfits).toHaveLength(12)
     expect(verdict.outfits.every(o => o.itemIds.includes('bag'))).toBe(true)
     expect(elapsed).toBeLessThan(200)
+  })
+})
+
+describe('taste', () => {
+  const pants = (colour: string, tags = {}) => item(colour, 'bottom', { name: colour + ' trousers', colours: [colour], ...tags })
+  const navy = item('navy', 'top', { name: 'Navy shirt', colours: ['navy'] })
+
+  it('puts navy with tan or cream ahead of black, whatever the ids are', () => {
+    for (const [tan, black] of [['a', 'z'], ['z', 'a']] as const) {
+      const items = [navy, { ...pants('tan'), id: tan }, { ...pants('black'), id: black }]
+      expect(outfits(items).map(ids => ids[1])).toEqual([tan, black])
+    }
+  })
+
+  it('says why, and is honest when only a weak outfit is possible', () => {
+    const say = (bottom: StylistItem) => candidates({ items: [navy, bottom], occasion: 'everyday', count: 1 })[0]!.reason
+    expect(say(pants('cream'))).toBe('The cream trousers brighten up the navy shirt.')
+    expect(say(pants('black'))).toBe('The navy shirt and black trousers are almost the same dark shade. Try one of them lighter.')
+  })
+
+  it('pairs loose with slim before loose with loose', () => {
+    const items = [{ ...navy, fit: 'loose' as const }, pants('tan', { fit: 'loose' }), { ...pants('tan', { fit: 'slim' }), id: 'slim' }]
+    expect(outfits(items)[0]).toEqual(['navy', 'slim'])
+  })
+
+  it('changes the trousers between outfits when it can', () => {
+    const tops = ['navy', 'white', 'grey'].map(c => item(c, 'top', { colours: [c] }))
+    const first = outfits([...tops, pants('tan'), pants('denim')])
+    expect(first[0]![1]).not.toBe(first[1]![1])
+    expect(first[0]![0]).not.toBe(first[1]![0])
+  })
+
+  it('adds one accessory and matches the bag to the shoes', () => {
+    const items = [navy, pants('cream'), item('brown shoes', 'shoes', { colours: ['brown'] }),
+      item('black bag', 'bag', { colours: ['black'] }), item('tan bag', 'bag', { colours: ['tan'] }),
+      item('sunglasses', 'accessory', { colours: ['black'] }), item('hat', 'accessory', { formality: 5, colours: ['red'] })]
+    expect(outfits(items)[0]).toEqual(['navy', 'cream', 'brown shoes', 'tan bag', 'sunglasses'])
   })
 })
 

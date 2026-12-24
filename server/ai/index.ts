@@ -1,6 +1,6 @@
 import type { AiConfig, Stylist } from '../contracts.ts'
 import { parsePicks, rankInstructions, rankRequest } from './rank.ts'
-import { imageUrl, parseItem, readInstructions, readSchema } from './read.ts'
+import { imageUrl, parseItems, readInstructions, readSchema } from './read.ts'
 import { candidates, judge } from './rules.ts'
 
 // Estimated USD per million tokens for gpt-6-luna.
@@ -39,9 +39,9 @@ async function request(config: AiConfig, kind: 'read' | 'style', instructions: s
 
 export function createStylist(config: AiConfig): Stylist {
   return {
-    async readItem(image) {
-      const input = [{ role: 'user', content: [{ type: 'input_image', image_url: imageUrl(image), detail: 'low' }] }]
-      return parseItem(await request(config, 'read', readInstructions, input, readSchema))
+    async readItems(image, many) {
+      const input = [{ role: 'user', content: [{ type: 'input_image', image_url: imageUrl(image), detail: 'high' }] }]
+      return parseItems(await request(config, 'read', readInstructions(many), input, readSchema(many)), many)
     },
     async suggest(input) {
       const options = candidates(input)

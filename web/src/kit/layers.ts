@@ -2,6 +2,9 @@ import type { BodyPhoto, Category, Item } from '../../../shared/types.ts'
 
 type ImageLayer = { url: string; clipUrl?: string }
 
+/** Bags and accessories appear beside the person instead. */
+export const onBody = (item: Item) => item.category !== 'bag' && item.category !== 'accessory'
+
 export function outfitLayers(photo: BodyPhoto | null, items: readonly Item[], worn: readonly string[]) {
   const chosen = items.filter(item => worn.includes(item.id))
   const dress = chosen.some(item => item.category === 'dress')
@@ -9,7 +12,7 @@ export function outfitLayers(photo: BodyPhoto | null, items: readonly Item[], wo
   const layers: ImageLayer[] = []
   if (!photo?.baseUrl) return { layers, tiles: outfit, outfit }
 
-  const ready = (item: Item) => item.category !== 'bag' && item.reading === 'ready'
+  const ready = (item: Item) => onBody(item) && item.reading === 'ready'
     && item.layer.status === 'ready' && !!item.layer.url
   const prepared = outfit.filter(ready)
   const layer = (category: Category) => prepared.find(item => item.category === category)?.layer
@@ -33,5 +36,5 @@ export function itemStatus(item: Item, onPerson = false) {
   if (item.reading === 'failed' || item.layer.status === 'failed') return "Couldn't show this one"
   if (item.reading === 'waiting' || item.reading === 'working' ||
       item.layer.status === 'waiting' || item.layer.status === 'working' ||
-      (onPerson && item.category !== 'bag')) return 'Getting this ready'
+      (onPerson && onBody(item))) return 'Getting this ready'
 }

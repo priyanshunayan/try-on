@@ -8,8 +8,8 @@ import { missing, RequestError } from './errors.ts'
 import type { Services } from './jobs.ts'
 import type { Store } from './store.ts'
 
-function tags({ id, name, category, colours, pattern, formality, warmth }: Item): StylistItem {
-  return { id, name, category, colours, pattern, formality, warmth }
+function tags({ id, name, category, colours, pattern, formality, warmth, fit }: Item): StylistItem {
+  return { id, name, category, colours, pattern, formality, warmth, fit }
 }
 
 export function outfits(store: Store, visitor: string, id?: string): Outfit[] {

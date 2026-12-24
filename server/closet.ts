@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { BodyPhoto, Item, ItemList, ItemTags, WorkStatus } from '../shared/types.ts'
+import type { FoundItem } from './contracts.ts'
 import type { Store } from './store.ts'
 
 const url = (name: string) => '/api/files/' + name
@@ -56,7 +57,7 @@ export function queueLayers(store: Store, visitor: string) {
     INSERT INTO jobs(visitor,kind,item,version,photo)
     SELECT i.visitor,'layer',i.id,i.version,p.id FROM items i
     JOIN photos p ON i.visitor=p.visitor AND p.base IS NOT NULL
-    WHERE i.visitor=? AND i.tags IS NOT NULL AND i.category!='bag'
+    WHERE i.visitor=? AND i.tags IS NOT NULL AND i.category NOT IN ('bag','accessory')
       AND NOT EXISTS (SELECT 1 FROM jobs WHERE visitor=? AND kind='base' AND status IN ('waiting','working'))
     ON CONFLICT(visitor,item,kind) DO NOTHING
   `).run(visitor, visitor)
@@ -64,13 +65,15 @@ export function queueLayers(store: Store, visitor: string) {
 
 type ItemRow = Pick<Item, 'id' | 'createdAt' | 'list' | 'reading'> & {
   tags: string | null; category: Item['category'] | null; name: string | null
-  image: string; inWash: number; status: WorkStatus | null; layer: string | null; clip: string | null
+  image: string; clean: string | null; tidying: number; inWash: number; status: WorkStatus | null; layer: string | null; clip: string | null
   problem: string | null
 }
 
 export function items(store: Store, visitor: string, id?: string): Item[] {
   const rows = store.db.prepare(`
-    SELECT i.*,r.status reading,j.status,l.image layer,l.clip,coalesce(r.problem,j.problem) problem
+    SELECT i.*,r.status reading,j.status,l.image layer,l.clip,coalesce(r.problem,j.problem) problem,
+      EXISTS (SELECT 1 FROM jobs t WHERE t.visitor=i.visitor AND t.item=i.id AND t.kind IN ('cut','iron')
+        AND t.status IN ('waiting','working')) tidying
     FROM items i JOIN jobs r ON r.visitor=i.visitor AND r.item=i.id AND r.kind='read'
     LEFT JOIN jobs j ON j.visitor=i.visitor AND j.item=i.id AND j.kind='layer'
     LEFT JOIN layers l ON l.visitor=i.visitor AND l.item=i.id
@@ -86,7 +89,8 @@ export function items(store: Store, visitor: string, id?: string): Item[] {
     return {
       ...tags, name: row.name ?? tags.name, category: row.category ?? tags.category,
       id: row.id, createdAt: row.createdAt, list: row.list, inWash: !!row.inWash,
-      photoUrl: url(row.image), reading: row.reading, layer,
+      photoUrl: url(row.clean ?? row.image), reading: row.reading, layer,
+      ...(row.clean && { cutOut: true }), ...(row.tidying && { tidying: true }),
       ...(row.problem && { problem: row.problem }),
     }
   })
@@ -123,9 +127,9 @@ function removeFromOutfits(store: Store, visitor: string, id: string) {
 }
 
 export function deleteItem(store: Store, visitor: string, id: string) {
-  const row = store.db.prepare('SELECT image FROM items WHERE visitor=? AND id=?').get(visitor, id)
+  const row = store.db.prepare('SELECT image,clean FROM items WHERE visitor=? AND id=?').get(visitor, id)
   if (!row) return false
-  store.discard(row.image as string)
+  store.discard(row.image as string, row.clean as string | null)
   deleteLayer(store, visitor, id)
   removeFromOutfits(store, visitor, id)
   store.db.prepare('DELETE FROM items WHERE visitor=? AND id=?').run(visitor, id)
@@ -148,6 +152,40 @@ export function addItem(store: Store, visitor: string, image: Buffer, list: Item
   })
 }
 
+/** Saves what the reader found. A screenshot of past orders becomes one item per picture. */
+export function saveFound(store: Store, visitor: string, id: string, found: (FoundItem & { picture?: Buffer })[]) {
+  const row = store.db.prepare('SELECT image,list,createdAt FROM items WHERE visitor=? AND id=?').get(visitor, id)!
+  for (const [index, { tags, studio, picture }] of found.entries()) {
+    const item = index ? randomUUID() : id
+    const image = picture ? store.save(picture, 'jpg') : row.image!
+    if (index) {
+      store.db.prepare('INSERT INTO items(visitor,id,list,image,createdAt) VALUES (?,?,?,?,?)')
+        .run(visitor, item, row.list!, image, row.createdAt!)
+      store.db.prepare("INSERT INTO jobs(visitor,kind,item,status) VALUES (?,'read',?,'ready')").run(visitor, item)
+    }
+    store.db.prepare('UPDATE items SET image=?,tags=?,category=coalesce(category,?) WHERE visitor=? AND id=?')
+      .run(image, JSON.stringify(tags), tags.category, visitor, item)
+    const queue = store.db.prepare('INSERT INTO jobs(visitor,kind,item) VALUES (?,?,?) ON CONFLICT DO NOTHING')
+    queue.run(visitor, 'cut', item)
+    if (!studio && row.list === 'closet') queue.run(visitor, 'iron', item)
+  }
+  if (found[0]?.picture) store.discard(row.image as string)
+}
+
+export function saveClean(store: Store, visitor: string, id: string, picture: Buffer) {
+  const row = store.db.prepare('SELECT clean FROM items WHERE visitor=? AND id=?').get(visitor, id)!
+  store.discard(row.clean as string | null)
+  store.db.prepare('UPDATE items SET clean=? WHERE visitor=? AND id=?').run(store.save(picture), visitor, id)
+}
+
+// The category decides which part of a photo to keep. An ironed picture is already right.
+function cutAgain(store: Store, visitor: string, id: string) {
+  const { db } = store
+  if (db.prepare("SELECT 1 FROM jobs WHERE visitor=? AND item=? AND kind='iron' AND status='ready'").get(visitor, id)) return
+  const { changes } = db.prepare("DELETE FROM jobs WHERE visitor=? AND item=? AND kind='cut'").run(visitor, id)
+  if (changes) db.prepare("INSERT INTO jobs(visitor,kind,item) VALUES (?,'cut',?)").run(visitor, id)
+}
+
 export type Changes = Partial<Pick<Item, 'name' | 'category' | 'list' | 'inWash'>>
 
 export function editItem(store: Store, visitor: string, item: Item, changes: Changes) {
@@ -160,7 +198,10 @@ export function editItem(store: Store, visitor: string, item: Item, changes: Cha
         list=?, inWash=?, version=version+? WHERE visitor=? AND id=?
     `).run(changes.name ?? null, changes.category ?? null, changes.list ?? item.list,
       Number(changes.inWash ?? item.inWash), Number(changed), visitor, item.id)
-    if (changed) queueLayers(store, visitor)
+    if (changed) {
+      cutAgain(store, visitor, item.id)
+      queueLayers(store, visitor)
+    }
     return items(store, visitor, item.id)[0]!
   })
 }

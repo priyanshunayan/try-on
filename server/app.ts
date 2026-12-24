@@ -6,6 +6,7 @@ import rateLimit from '@fastify/rate-limit'
 import fastifyStatic from '@fastify/static'
 import { CATEGORIES } from '../shared/types.ts'
 import type { State } from '../shared/types.ts'
+import { waitSeconds } from './jobs.ts'
 import type { Services } from './jobs.ts'
 import { checkOrigin, sessions } from './sessions.ts'
 import { upload } from './uploads.ts'
@@ -48,7 +49,7 @@ export function buildApp({ store, stylist, tryOn, config = {} }: Services & { co
 
     api.get('/api/state', ({ visitor }): State => ({
       photo: bodyPhoto(store, visitor), items: items(store, visitor), outfits: outfits(store, visitor),
-      aiAvailable: store.budget.available(visitor),
+      aiAvailable: store.budget.available(visitor), waitSeconds: waitSeconds(store, visitor),
     }))
 
     api.post('/api/photo', async (request, reply) => {
@@ -75,7 +76,7 @@ export function buildApp({ store, stylist, tryOn, config = {} }: Services & { co
         || (body.list !== undefined && !['closet', 'checking', 'wishlist'].includes(body.list))) {
         throw new RequestError('Check the changes to this item.')
       }
-      if (body.category && body.category !== item.category && body.category !== 'bag'
+      if (body.category && body.category !== item.category && body.category !== 'bag' && body.category !== 'accessory'
         && item.reading === 'ready' && bodyPhoto(store, visitor)?.baseUrl) checkBudget(store, visitor, 'layer')
       return editItem(store, visitor, item, body)
     })

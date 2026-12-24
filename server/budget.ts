@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import type { DatabaseSync } from 'node:sqlite'
 import type { OnSpend, SpendKind } from './contracts.ts'
 
-const reserve = { read: 2000, style: 2000, base: 35000, layer: 40000 }
+const reserve = { read: 2000, style: 2000, base: 35000, layer: 40000, iron: 35000 }
 const today = () => new Date().toISOString().slice(0, 10)
 
 export class Budget {
@@ -22,11 +22,11 @@ export class Budget {
     const spent = this.db.prepare('SELECT coalesce(sum(micros),0) total FROM spend WHERE day=?').get(day)!
     const left = this.limit - Number(spent.total) - this.reserved
     if (kind === 'style') return left >= reserve.style
-    const jobs = this.db.prepare("SELECT count(*) n FROM spend WHERE day=? AND visitor=? AND started=1 AND kind IN ('base','layer')").get(day, visitor)!
-    // Reading an item costs almost nothing, so only image jobs count towards a visitor's 60 a day.
-    if (left < reserve.read || (kind !== 'read' && Number(jobs.n) >= 60)) return false
+    const jobs = this.db.prepare("SELECT count(*) n FROM spend WHERE day=? AND visitor=? AND started=1 AND kind IN ('base','layer','iron')").get(day, visitor)!
+    // Reading an item costs almost nothing, so only image jobs count towards a visitor's 100 a day.
+    if (left < reserve.read || (kind !== 'read' && Number(jobs.n) >= 100)) return false
     if (kind) return left >= reserve[kind]
-    const waiting = this.db.prepare("SELECT DISTINCT kind FROM jobs WHERE visitor=? AND status='waiting'").all(visitor)
+    const waiting = this.db.prepare("SELECT DISTINCT kind FROM jobs WHERE visitor=? AND status='waiting' AND kind!='cut'").all(visitor)
     return waiting.every(row => left >= reserve[row.kind as SpendKind])
   }
 

@@ -21,7 +21,7 @@ function busy(status: WorkStatus | undefined) {
 function schedule() {
   const { state } = snapshot
   const poll = listeners.size && !document.hidden && state && (
-    busy(state.photo?.status) || state.items.some(item => busy(item.reading) || busy(item.layer.status))
+    busy(state.photo?.status) || state.items.some(item => item.tidying || busy(item.reading) || busy(item.layer.status))
   )
   if (!poll) {
     clearInterval(timer)

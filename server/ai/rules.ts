@@ -1,38 +1,43 @@
+import { distance, mainColour, match, opinion } from '../../shared/style.ts'
 import type { Category, Suggestion, Verdict } from '../../shared/types.ts'
 import type { StylistItem, SuggestInput } from '../contracts.ts'
-import { mainColour } from './colours.ts'
-import { reason } from './reason.ts'
 
-const target = { weekend: 1, everyday: 2, work: 4, evening: 5 }
 const closestOccasion = { 1: 'weekend', 2: 'everyday', 3: 'everyday', 4: 'work', 5: 'evening' } as const
 
 type Choice = StylistItem & { colour: ReturnType<typeof mainColour>; distance: number }
 type Candidate = { clothes: Choice[]; score: number }
 
-// A coat is meant to be warmer than what is under it, and a bag has no warmth.
-function warmthGap(a: Choice, b: Choice) {
-  if (a.category === 'bag' || b.category === 'bag') return 0
-  const gap = Math.abs(a.warmth - b.warmth)
-  return a.category === 'jacket' || b.category === 'jacket' ? Math.max(0, gap - 2) : gap
-}
-
-function mismatch(a: Choice, b: Choice) {
-  const bright = !a.colour.neutral && !b.colour.neutral && a.colour.family !== b.colour.family
-  const busy = a.pattern !== 'plain' && b.pattern !== 'plain' && a.pattern !== b.pattern
-  return Math.abs(a.formality - b.formality) + warmthGap(a, b)
-    + (bright ? 2 : 0) + (busy ? 5 : 0)
-}
-
-function add(outfit: Candidate, item?: Choice): Candidate {
+function add(outfit: Candidate, item: Choice | undefined, matched: (a: Choice, b: Choice) => ReturnType<typeof match>): Candidate {
   if (!item) return outfit
   let clash = 0
-  for (const other of outfit.clothes) clash = Math.max(clash, mismatch(other, item))
+  let flair = 0
+  for (const other of outfit.clothes) {
+    const pair = matched(other, item)
+    clash = Math.max(clash, pair.clash)
+    flair = Math.max(flair, pair.flair)
+  }
   if (!item.colour.neutral) {
     const accents = outfit.clothes.filter(c => !c.colour.neutral)
     const families = new Set(accents.map(c => c.colour.family))
     if (families.size >= 2 && !families.has(item.colour.family)) clash += 3
   }
-  return { clothes: [...outfit.clothes, item], score: outfit.score + 3 - item.distance - clash }
+  return { clothes: [...outfit.clothes, item], score: outfit.score + 3 - item.distance - clash + flair / 2 }
+}
+
+/** Best first, without the same trousers coming back every time. */
+function varied(outfits: Candidate[], limit: number) {
+  const left = outfits.toSorted((a, b) => b.score - a.score)
+  const worn = new Map<Choice, number>()
+  const result: Candidate[] = []
+  while (left.length && result.length < limit) {
+    const cost = ({ clothes, score }: Candidate) => score - 2 * clothes.reduce((n, c) => n + (worn.get(c) ?? 0), 0)
+    let best = 0
+    for (let i = 1; i < left.length; i++) if (cost(left[i]!) > cost(left[best]!)) best = i
+    const [next] = left.splice(best, 1)
+    result.push(next!)
+    for (const c of next!.clothes) if (['top', 'bottom', 'dress'].includes(c.category)) worn.set(c, (worn.get(c) ?? 0) + 1)
+  }
+  return result
 }
 
 function worksTogether(clothes: Choice[]) {
@@ -41,7 +46,7 @@ function worksTogether(clothes: Choice[]) {
   for (const [i, a] of clothes.entries()) {
     for (let j = 0; j < i; j++) {
       const b = clothes[j]!
-      const gap = mismatch(a, b)
+      const gap = match(a, b).clash
       total += gap
       // A strong clash rules out a pair. Several milder clashes can rule out the outfit.
       if (Math.abs(a.formality - b.formality) > 2 || gap > 3 || total > 6) return false
@@ -56,16 +61,24 @@ function key(ids: string[]) {
 
 function ranked({ items, occasion, mustInclude, avoid }: SuggestInput, mode: 'suggest' | 'judge' | 'remaining'): Suggestion[] {
   const choices = items.map(item => ({
-    ...item, colour: mainColour(item.colours), distance: Math.abs(item.formality - target[occasion]),
+    ...item, colour: mainColour(item.colours), distance: distance(item, occasion),
   }))
   const required = choices.find(item => item.id === mustInclude)
   if (mustInclude !== undefined && !required) return []
+  const known = new Map<Choice, Map<Choice, ReturnType<typeof match>>>()
+  function matched(a: Choice, b: Choice) {
+    const pairs = known.get(a) ?? new Map<Choice, ReturnType<typeof match>>()
+    known.set(a, pairs)
+    const pair = pairs.get(b) ?? match(a, b)
+    pairs.set(b, pair)
+    return pair
+  }
   const excluded = new Set(avoid?.map(key))
   const seenIds = new Set(avoid?.flat())
 
   function pool(category: Category, limit: number) {
     if (required?.category === category) return [required]
-    const cost = (item: Choice) => item.distance + (required ? mismatch(item, required) : 0)
+    const cost = (item: Choice) => item.distance + (required ? matched(item, required).clash : 0)
     return choices.filter(c => c.category === category)
       .sort((a, b) => Number(seenIds.has(a.id)) - Number(seenIds.has(b.id))
         || cost(a) - cost(b) || a.id.localeCompare(b.id))
@@ -73,7 +86,7 @@ function ranked({ items, occasion, mustInclude, avoid }: SuggestInput, mode: 'su
   }
 
   function extras(category: Category) {
-    const options = pool(category, mode === 'judge' && category === 'jacket' ? 12 : 5)
+    const options = pool(category, mode === 'judge' && category === 'jacket' ? 12 : category === 'bag' || category === 'accessory' ? 3 : 5)
     return required?.category === category ? options : [undefined, ...options]
   }
 
@@ -85,34 +98,39 @@ function ranked({ items, occasion, mustInclude, avoid }: SuggestInput, mode: 'su
     const bottoms = pool('bottom', 12)
     for (const top of pool('top', 12)) {
       for (const bottom of bottoms) {
-        yield { clothes: [top, bottom], score: -top.distance - bottom.distance - mismatch(top, bottom) }
+        const { clash, flair } = matched(top, bottom)
+        yield { clothes: [top, bottom], score: flair - clash - top.distance - bottom.distance }
       }
     }
   }
 
   function suggestion({ clothes }: Candidate) {
-    return { itemIds: clothes.map(c => c.id), occasion, reason: reason(clothes, occasion, mustInclude) }
+    return { itemIds: clothes.map(c => c.id), occasion, reason: opinion(clothes, occasion, required) }
   }
 
   const jackets = extras('jacket')
   const shoes = extras('shoes')
   const bags = extras('bag')
+  const accessories = extras('accessory')
   const results: Candidate[] = []
   const repeats: Candidate[] = []
   for (const base of bases()) {
     // Suggestions change the base. A different jacket also counts towards a buy verdict.
     let best: Candidate | undefined
     for (const jacket of jackets) {
-      const layered = add(base, jacket)
+      const layered = add(base, jacket, matched)
       for (const shoe of shoes) {
-        const withShoes = add(layered, shoe)
+        const withShoes = add(layered, shoe, matched)
         for (const bag of bags) {
-          const outfit = add(withShoes, bag)
-          if (best && best.score >= outfit.score) continue
-          if (mode === 'judge' && !worksTogether(outfit.clothes)) continue
-          if (excluded.size && excluded.has(key(outfit.clothes.map(c => c.id)))) continue
-          if (mode === 'remaining') return [suggestion(outfit)]
-          best = outfit
+          const withBag = add(withShoes, bag, matched)
+          for (const accessory of accessories) {
+            const outfit = add(withBag, accessory, matched)
+            if (best && best.score >= outfit.score) continue
+            if (mode === 'judge' && !worksTogether(outfit.clothes)) continue
+            if (excluded.size && excluded.has(key(outfit.clothes.map(c => c.id)))) continue
+            if (mode === 'remaining') return [suggestion(outfit)]
+            best = outfit
+          }
         }
       }
       if (mode === 'judge' && best) {
@@ -127,7 +145,7 @@ function ranked({ items, occasion, mustInclude, avoid }: SuggestInput, mode: 'su
     }
   }
   const shortlist = results.length ? results : repeats
-  return shortlist.sort((a, b) => b.score - a.score).slice(0, 12).map(suggestion)
+  return varied(shortlist, 12).map(suggestion)
 }
 
 export function candidates(input: SuggestInput) {

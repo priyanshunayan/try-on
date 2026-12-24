@@ -1,7 +1,7 @@
 // Interfaces between server modules, so each one can be built and tested alone.
-import type { Item, ItemTags, Occasion, Suggestion, Verdict } from '../shared/types.ts'
+import type { Category, Item, ItemTags, Occasion, Suggestion, Verdict } from '../shared/types.ts'
 
-export type SpendKind = 'read' | 'style' | 'base' | 'layer'
+export type SpendKind = 'read' | 'style' | 'base' | 'layer' | 'iron'
 export type OnSpend = (kind: SpendKind, usd: number) => void
 export type AiConfig = { apiKey: string; onSpend: OnSpend }
 
@@ -9,7 +9,7 @@ export type AiConfig = { apiKey: string; onSpend: OnSpend }
 export class UserFacingError extends Error {}
 
 /** What the stylist may know about an item. Never a photo of the person. */
-export type StylistItem = Pick<Item, 'id' | 'name' | 'category' | 'colours' | 'pattern' | 'formality' | 'warmth'>
+export type StylistItem = Pick<Item, 'id' | 'name' | 'category' | 'colours' | 'pattern' | 'formality' | 'warmth' | 'fit'>
 
 export type SuggestInput = {
   items: StylistItem[]
@@ -23,10 +23,20 @@ export type SuggestInput = {
   rulesOnly?: boolean
 }
 
+export type FoundItem = {
+  tags: ItemTags
+  /** Already a clean shop photo. Anything else is redrawn ironed and laid flat for the closet. */
+  studio: boolean
+  /** Degrees to turn the photo clockwise so the item is upright. */
+  turn: 0 | 90 | 180 | 270
+  /** Left, top, right and bottom of the item in the photo, from 0 to 1000. */
+  box: [number, number, number, number]
+}
+
 /** server/ai/index.ts */
 export interface Stylist {
-  /** Reads a garment photo. Throws UserFacingError if there is no clear single item. */
-  readItem(image: Buffer): Promise<ItemTags>
+  /** Finds the main item, or with `many` every item in a screenshot of past orders. Throws UserFacingError if there is none. */
+  readItems(image: Buffer, many: boolean): Promise<FoundItem[]>
   /** Never throws because of AI: falls back to rules. Returns [] only if no outfit is possible. */
   suggest(input: SuggestInput): Promise<Suggestion[]>
   /** Rules only, so it is instant and explainable. */
@@ -44,4 +54,8 @@ export interface TryOn {
   prepareBase(photo: Buffer): Promise<PreparedBase>
   /** `reference` and `meta` come from prepareBase. */
   prepareLayer(input: { reference: Buffer; meta: BaseMeta; garment: Buffer; item: Pick<Item, 'name' | 'category'> }): Promise<PreparedLayer>
+  /** The item without its background. Nothing if it can't be cut out well. Free. */
+  cutOut(photo: Buffer, category: Category): Promise<Buffer | undefined>
+  /** Redraws an item ironed and laid flat, without its background. Costs money. */
+  iron(photo: Buffer, item: Pick<Item, 'name' | 'category'>): Promise<Buffer | undefined>
 }

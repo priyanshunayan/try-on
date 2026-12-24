@@ -12,12 +12,12 @@ export function comparisonCloset(items: Item[], candidateId?: string) {
 }
 
 export const labels = {
-  top: 'Top', bottom: 'Bottoms', dress: 'Dress', shoes: 'Shoes', jacket: 'Jacket', bag: 'Bag',
+  top: 'Top', bottom: 'Bottoms', dress: 'Dress', shoes: 'Shoes', jacket: 'Jacket', bag: 'Bag', accessory: 'Accessory',
 }
 
 export function categoryQuestion(category: Category) {
   const name = labels[category].toLowerCase()
-  return category === 'shoes' || category === 'bottom' ? `Not ${name}?` : `Not a ${name}?`
+  return category === 'shoes' || category === 'bottom' ? `Not ${name}?` : `Not ${category === 'accessory' ? 'an' : 'a'} ${name}?`
 }
 
 export function categoryChange(item: Item, category: Category) {
@@ -33,7 +33,7 @@ export function similarReason(category: Category, count: number) {
   if (category === 'shoes' || (category === 'bottom' && count === 1)) {
     return `You have ${count} similar ${count === 1 ? 'pair' : 'pairs'} of ${labels[category].toLowerCase()} in your closet`
   }
-  const plural = category === 'dress' ? 'dresses' : category + 's'
+  const plural = category === 'dress' ? 'dresses' : category === 'accessory' ? 'accessories' : category + 's'
   return `You have ${count} similar ${count === 1 ? category : plural} in your closet`
 }
 

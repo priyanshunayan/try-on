@@ -1,8 +1,10 @@
 import sharp from 'sharp'
 import { UserFacingError, type BaseMeta } from '../contracts.ts'
+import { cutItem } from './item.ts'
 import { cutBase, cutLayer } from './layers.ts'
 import { personJpeg } from './photo.ts'
 import { keyColour, type Key, type Slot } from './prompts.ts'
+import type { Category } from '../../shared/types.ts'
 
 sharp.cache(false)
 sharp.concurrency(1)
@@ -25,6 +27,9 @@ const jobs = {
   },
   layer: ({ modelDir, reference, meta, image, slot, key }: Render & { modelDir: string }) =>
     cutLayer(modelDir, reference, meta, image, slot, key),
+  item: ({ modelDir, photo, category, plain }: { modelDir: string; photo: Buffer; category: Category; plain?: boolean }) =>
+    cutItem(modelDir, photo, category, plain),
+  shrink: ({ photo }: { photo: Buffer }) => jpeg(photo, 1024),
 }
 
 export type Jobs = typeof jobs
@@ -37,6 +42,8 @@ async function run(request: Request) {
     case 'base': return jobs.base(request.input)
     case 'garment': return jobs.garment(request.input)
     case 'layer': return jobs.layer(request.input)
+    case 'item': return jobs.item(request.input)
+    case 'shrink': return jobs.shrink(request.input)
   }
 }
 

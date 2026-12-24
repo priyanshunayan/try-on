@@ -132,14 +132,14 @@ test('page fallback, authentication, cross-site writes and session creation limi
 test('a correctable read failure is visible until a manual retry succeeds', async () => {
   const cookie = await session()
   const item = await add(cookie)
-  const read = stylist.readItem
-  stylist.readItem = async () => { throw new UserFacingError('Make sure the whole item is visible.') }
+  const read = stylist.readItems
+  stylist.readItems = async () => { throw new UserFacingError('Make sure the whole item is visible.') }
   worker.start()
   await worker.stop()
   expect((await state(cookie)).items[0]).toMatchObject({
     reading: 'failed', layer: { status: 'none' }, problem: 'Make sure the whole item is visible.',
   })
-  stylist.readItem = read
+  stylist.readItems = read
   const retry = await send(cookie, 'POST', '/api/items/' + item.id + '/retry')
   expect(retry.statusCode).toBe(202)
   expect(retry.json().problem).toBeUndefined()

@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import type { WEARABLE } from '../../shared/types.ts'
+import type { Category, WEARABLE } from '../../shared/types.ts'
 
 export type Slot = (typeof WEARABLE)[number]
 export type Key = keyof typeof KEY
@@ -20,8 +20,14 @@ const KEY = { magenta: 'vivid magenta (#ff00c8)', green: 'vivid green (#00e000)'
 const jacketWear = (key: Key) => `Add the jacket, coat or cardigan in the second image, worn open. Change the T-shirt to a flat, solid, ${KEY[key]} T-shirt, clearly visible in the opening. Do not let its colour reflect onto the jacket or skin.`
 export function garmentPrompt(slot: Slot, key: Key = 'magenta') {
   const wear = slot === 'jacket' ? jacketWear(key) : WEAR[slot]
-  return `The first image is a photo of a person. ${wear} Use only that garment from the second image and ignore any person or other clothes in it. Match its colour, pattern, collar, buttons and pockets exactly. ${KEEP} Do not add any garment, accessory or object. Change nothing else: the other clothes, shoes, hands and background stay identical.`
+  return `The first image is a photo of a person. ${wear} Use only that garment from the second image and ignore any person or other clothes in it. Match its colour, pattern, collar, buttons and pockets exactly. If it is creased or crumpled in the second image, show it freshly ironed. ${KEEP} Do not add any garment, accessory or object. Change nothing else: the other clothes, shoes, hands and background stay identical.`
 }
+
+const pose = (category: Category) => category === 'shoes' ? 'Show the pair standing side by side, seen from the front and slightly above, clean and complete.'
+  : category === 'bag' || category === 'accessory' ? 'Show it upright and straight, seen from the front, complete.'
+  : 'Lay it flat and straight, seen from directly above, complete and unfolded, front side up. It has just been washed and steam ironed.'
+
+export const ironPrompt = (name: string, category: Category) => `Turn this into a clean shop photo of the same item (${JSON.stringify(name)}). ${pose(category)} Copy the design exactly: same colour, printed or knitted pattern and its scale, stripes, collar, neckline, sleeve length, buttons, pockets, seams, logos, text and signs of wear. Do not add, remove or redesign any detail. Remove everything else: other clothes, belts, hangers, hands, feet, people, furniture and shadows. Plain light grey background, even light, whole item in frame with a small margin.${category === 'shoes' || category === 'bag' || category === 'accessory' ? '' : ' The photo you were given shows the cloth badly wrinkled. The wrinkles are not a texture. In your picture the cloth is flat, even and smooth like a new item in a shop, without a single wrinkle, crinkle, ripple or line in it.'}`
 
 export function keyStrength(key: Key, r: number, g: number, b: number) {
   const difference = key === 'green' ? g - Math.max(r, b) : Math.min(r, b) - g

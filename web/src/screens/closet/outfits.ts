@@ -1,7 +1,7 @@
 import type { Category, Item, Suggestion } from '../../kit/index.ts'
 
 export const categoryNames: Record<Category, string> = {
-  top: 'Top', bottom: 'Bottom', dress: 'Dress', jacket: 'Jacket', shoes: 'Shoes', bag: 'Bag',
+  top: 'Top', bottom: 'Bottom', dress: 'Dress', jacket: 'Jacket', shoes: 'Shoes', bag: 'Bag', accessory: 'Accessory',
 }
 
 export function inSentence(name: string) {
@@ -9,7 +9,7 @@ export function inSentence(name: string) {
 }
 
 export function mainItems(items: Item[], focus?: Item) {
-  const names = ['jacket', 'dress', 'top', 'bottom', 'shoes', 'bag']
+  const names = ['jacket', 'dress', 'top', 'bottom', 'shoes', 'bag', 'accessory']
     .map(category => items.find(i => i.category === category && i.id !== focus?.id)?.name)
     .filter(name => !!name)
   if (!names[0]) return focus?.name ?? 'Saved outfit'

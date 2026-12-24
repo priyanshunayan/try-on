@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Item } from '../../../shared/types.ts'
-import type { outfitLayers } from './layers.ts'
+import { onBody, type outfitLayers } from './layers.ts'
 
 type Outfit = ReturnType<typeof outfitLayers>
 const limit = 24
@@ -27,7 +27,7 @@ export function layerBudget(next: Outfit, items: readonly Item[], preload: reado
     const item = choices.get(id)
     if (!item) continue
     const { layer } = item
-    if (next.layers.length && item.category !== 'bag' && layer.status === 'ready' && layer.url) {
+    if (next.layers.length && onBody(item) && layer.status === 'ready' && layer.url) {
       keep.add(layer.url)
       if (layer.clipUrl && keep.size < limit) keep.add(layer.clipUrl)
     } else keep.add(item.photoUrl)

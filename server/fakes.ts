@@ -10,6 +10,7 @@ const examples: [Category, string, string, string][] = [
   ['shoes', 'White trainers', 'white', '#ffffff'],
   ['dress', 'Red dress', 'red', '#d04b47'],
   ['bag', 'Brown bag', 'brown', '#8c5736'],
+  ['accessory', 'Black sunglasses', 'black', '#171820'],
   ['top', 'Pink shirt', 'pink', '#fa99ab'],
   ['bottom', 'Blue jeans', 'blue', '#547cb2'],
   ['jacket', 'Black jacket', 'black', '#171820'],
@@ -41,14 +42,14 @@ function suggest({ items, mustInclude, occasion, count, avoid }: SuggestInput) {
 export function createFakeStylist(): Stylist {
   let next = 0
   return {
-    async readItem() {
+    async readItems() {
       const [category, name, colour] = examples[next++ % examples.length]!
       await delay(160)
       const tags: ItemTags = {
         name, category, colours: [colour], pattern: name.startsWith('Striped') ? 'striped' : 'plain',
         formality: 2, warmth: category === 'jacket' ? 4 : 2,
       }
-      return tags
+      return [{ tags, studio: true, turn: 0, box: [0, 0, 1000, 1000] }]
     },
     async suggest(input) {
       await delay(120)
@@ -70,6 +71,7 @@ const shapes = {
   dress: 'M451 320 Q510 408 573 320 L689 360 742 536 643 563 620 496 613 681 742 1180 H282 L411 681 404 496 381 563 282 536 335 360Z',
   jacket: 'M449 301 L484 804 H346 L368 557 312 814 237 798 314 359Z M575 301 L540 804 H678 L656 557 712 814 787 798 710 359Z',
   bag: '',
+  accessory: '',
 }
 const person = `<g fill="#d6a17e"><path d="M462 237H562V320L665 360 784 818Q766 899 721 840L611 476
   644 772 639 1395H542L512 849 482 1395H385L380 772 413 476 303 840Q258 899 240 818L359 360 462 320Z"/>
@@ -102,5 +104,16 @@ export function createFakeTryOn(): TryOn {
       const layer = await garment(item.category, fill, item.name.startsWith('Striped'))
       return { layer }
     },
+    // Good enough for shop photos on a plain light background.
+    async cutOut(photo) {
+      const { data, info } = await sharp(photo).resize(600, 600, { fit: 'inside' }).removeAlpha().ensureAlpha()
+        .raw().toBuffer({ resolveWithObject: true })
+      for (let i = 0; i < data.length; i += 4) {
+        const difference = Math.max(...[0, 1, 2].map(c => Math.abs(data[i + c]! - data[c]!)))
+        data[i + 3] = Math.min(255, Math.max(0, difference - 8) * 16)
+      }
+      return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).trim().webp().toBuffer()
+    },
+    async iron() { return undefined },
   }
 }

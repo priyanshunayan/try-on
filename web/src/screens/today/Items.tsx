@@ -1,10 +1,10 @@
 import { Button, ItemTile, Tray, type Item, type Category, type Occasion } from '../../kit/index.ts'
 import { switchBase } from './outfit.ts'
 
-const order: Category[] = ['jacket', 'top', 'bottom', 'dress', 'shoes', 'bag']
-const labels = { jacket: 'Jacket', top: 'Top', bottom: 'Bottom', dress: 'Dress', shoes: 'Shoes', bag: 'Bag' }
-const nouns = { jacket: 'jacket', top: 'shirt', bottom: 'trousers', dress: 'dress', shoes: 'shoes', bag: 'bag' }
-const add = { jacket: 'Add a jacket', shoes: 'Add shoes', bag: 'Add a bag' }
+const order: Category[] = ['jacket', 'top', 'bottom', 'dress', 'shoes', 'bag', 'accessory']
+const labels = { jacket: 'Jacket', top: 'Top', bottom: 'Bottom', dress: 'Dress', shoes: 'Shoes', bag: 'Bag', accessory: 'Accessory' }
+const nouns = { jacket: 'jacket', top: 'shirt', bottom: 'trousers', dress: 'dress', shoes: 'shoes', bag: 'bag', accessory: 'accessory' }
+const add = { jacket: 'Add a jacket', shoes: 'Add shoes', bag: 'Add a bag', accessory: 'Add an accessory' }
 
 type Props = {
   items: Item[]
@@ -19,7 +19,7 @@ type Props = {
 export function Items({ items, worn, occasion, category, open, choices, change }: Props) {
   const other = worn.filter(i => i.category !== category)
   const selected = worn.find(i => i.category === category)
-  const optional = category === 'jacket' || category === 'bag' || category === 'shoes'
+  const optional = category === 'jacket' || category === 'bag' || category === 'shoes' || category === 'accessory'
   const alternate = category && !optional && switchBase(items, worn, occasion)
   const title = optional && !selected ? add[category] : category ? `Change your ${nouns[category]}` : ''
 
@@ -30,7 +30,7 @@ export function Items({ items, worn, occasion, category, open, choices, change }
         const item = worn.find(i => i.category === slot)
         if (item) return <ItemTile key={slot} item={item} label={labels[slot]}
           selected={category === slot} onClick={() => open(slot)} />
-        if ((slot === 'jacket' || slot === 'shoes' || slot === 'bag') && items.some(i => i.category === slot)) {
+        if ((slot === 'jacket' || slot === 'shoes' || slot === 'bag' || slot === 'accessory') && items.some(i => i.category === slot)) {
           return <Button variant="plain" className="today-slot" key={slot} onClick={() => open(slot)}>
             <span aria-hidden="true">+</span>{add[slot]}
           </Button>

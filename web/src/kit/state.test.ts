@@ -8,7 +8,7 @@ vi.mock('./api.ts', async importOriginal => ({
 }))
 
 const read = vi.mocked(getState)
-const ready: State = { photo: null, items: [], outfits: [], aiAvailable: true }
+const ready: State = { photo: null, items: [], outfits: [], aiAvailable: true, waitSeconds: 0 }
 const working: State = { ...ready, photo: { id: '1', status: 'working' } }
 let store: typeof import('./state.ts').store
 

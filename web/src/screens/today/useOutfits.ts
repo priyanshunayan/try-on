@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { opinion } from '../../../../shared/style.ts'
 import { api, ApiProblem, type Item, type Occasion, type Suggestion } from '../../kit/index.ts'
 import { readToday, remember, sameItems } from './outfit.ts'
 
@@ -46,7 +47,7 @@ export function useOutfits(items: Item[], date: string, chosen?: Occasion) {
   function changeItems(chosen: Item[]) {
     const itemIds = chosen.map(i => i.id)
     if (!current || !itemIds.length || sameItems(current.itemIds, itemIds)) return
-    setSelection({ index, current: { occasion, itemIds, reason: '' } })
+    setSelection({ index, current: { occasion, itemIds, reason: opinion(chosen, occasion) } })
   }
 
   function show(next: number) {
