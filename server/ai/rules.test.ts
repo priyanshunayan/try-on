@@ -126,6 +126,12 @@ describe('taste', () => {
     expect(say(pants('black'))).toBe('The navy shirt and black trousers are almost the same dark shade. Try one of them lighter.')
   })
 
+  it('stops showing weak outfits once there are enough good ones', () => {
+    const shirts = ['white', 'grey', 'pink', 'light blue'].map(c => item(c, 'top', { colours: [c] }))
+    expect(outfits([navy, ...shirts, pants('black')]).flat()).not.toContain('navy')
+    expect(outfits([navy, shirts[0]!, pants('black')]).flat()).toContain('navy')
+  })
+
   it('pairs loose with slim before loose with loose', () => {
     const items = [{ ...navy, fit: 'loose' as const }, pants('tan', { fit: 'loose' }), { ...pants('tan', { fit: 'slim' }), id: 'slim' }]
     expect(outfits(items)[0]).toEqual(['navy', 'slim'])

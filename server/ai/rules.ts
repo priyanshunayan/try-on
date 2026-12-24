@@ -145,7 +145,12 @@ function ranked({ items, occasion, mustInclude, avoid }: SuggestInput, mode: 'su
     }
   }
   const shortlist = results.length ? results : repeats
-  return varied(shortlist, 12).map(suggestion)
+  // Once there are enough good outfits, a stylist doesn't show the weak ones.
+  const good = shortlist.filter(({ clothes }) => clothes.every((a, i) => clothes.slice(i + 1).every(b => {
+    const { muddy, bright, busy } = matched(a, b)
+    return !muddy && !bright && !busy
+  })))
+  return varied(mode === 'suggest' && good.length > 3 ? good : shortlist, 12).map(suggestion)
 }
 
 export function candidates(input: SuggestInput) {
