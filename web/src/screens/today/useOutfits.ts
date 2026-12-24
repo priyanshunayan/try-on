@@ -16,12 +16,19 @@ export function atIndex(outfits: Suggestion[], next: number): Selection {
   return { index, current: outfits[index], wrapped }
 }
 
+function withReason(outfit: Suggestion, items: Item[]) {
+  if (outfit.reason && !/\b(?:go(?:es)? well|good) together\b/i.test(outfit.reason)) return outfit
+  const worn = items.filter(i => outfit.itemIds.includes(i.id))
+  return { ...outfit, reason: opinion(worn, outfit.occasion) }
+}
+
 export function useOutfits(items: Item[], date: string, chosen?: Occasion) {
   const [selection, setSelection] = useState(() => {
     const stored = readToday(items, date)
-    return withSuggestions(chosen && chosen !== stored?.occasion ? undefined : stored, [])
+    const current = stored && (!chosen || chosen === stored.occasion) ? withReason(stored, items) : undefined
+    return withSuggestions(current, [])
   })
-  const { current, index, wrapped } = selection
+  const { index, wrapped, current } = selection
   const occasion = chosen ?? current?.occasion ?? 'everyday'
   const [outfits, setOutfits] = useState<Suggestion[]>()
   const [problem, setProblem] = useState('')
@@ -32,8 +39,9 @@ export function useOutfits(items: Item[], date: string, chosen?: Occasion) {
     let active = true
     api.getSuggestions({ occasion, count: 8 }).then(({ outfits }) => {
       if (!active) return
-      setOutfits(outfits)
-      setSelection(prev => withSuggestions(prev.current, outfits))
+      const suggestions = outfits.map(outfit => withReason(outfit, items))
+      setOutfits(suggestions)
+      setSelection(prev => withSuggestions(prev.current, suggestions))
     }, error => {
       if (active) setProblem(error instanceof ApiProblem ? error.message : "Couldn't get outfits. Try again.")
     })
@@ -50,10 +58,10 @@ export function useOutfits(items: Item[], date: string, chosen?: Occasion) {
     setSelection({ index, current: { occasion, itemIds, reason: opinion(chosen, occasion) } })
   }
 
-  function show(next: number) {
+  function show(next: number, paint = true) {
     if (!outfits?.length) return
     setSelection(atIndex(outfits, next))
-    setWipe(n => n + 1)
+    if (paint) setWipe(n => n + 1)
   }
 
   function retry() {

@@ -1,5 +1,4 @@
-.today:where(:not(.today-first)) .finding[data-short="true"] { height: max(144px, var(--stage) - 60px); }
-.finding { overflow: clip; }
+.finding-clothes { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .finding-piece {
   --held: translate(46%, -14%) rotate(6deg);
   position: absolute;
@@ -10,42 +9,19 @@
 .finding-piece:first-child { --held: translate(-48%, 9%) rotate(-7deg); }
 .finding-piece:only-child { width: min(62cqw, 65cqh); --held: rotate(-5deg); }
 .finding-piece:nth-child(3) { opacity: 0; }
-.finding .sw-hanger {
+.finding-clothes .sw-hanger {
   width: 42%;
   color: var(--cream);
   margin: 0 auto -3%;
   filter: drop-shadow(0 2px var(--blue)) drop-shadow(0 -2px var(--blue));
   animation: none;
 }
-.finding .kit-photo { position: relative; width: 100%; box-shadow: 0 6px 15px #10122429; }
+.finding-clothes .kit-photo { position: relative; width: 100%; box-shadow: 0 6px 15px #10122429; }
 
-.finding-copy + .today-panel { border-radius: 0; padding-top: 0; }
-.finding-copy span { display: block; max-width: 8em; margin: auto; }
-.today .finding-copy {
-  font: 700 clamp(32px, 9vw, 40px)/1.03 var(--display);
-  letter-spacing: -.045em;
-  text-align: center;
-  padding-block: clamp(44px, 10dvh, 96px) 16px;
-}
-.finding-copy .sw-brush { color: var(--blue); width: 3.4em; height: .47em; margin: 6px auto; }
-.today-first .finding-copy { background: none; color: inherit; padding-top: 18px; }
-.today-first .finding-copy .sw-brush { color: var(--cream); }
-
-@media (min-width: 900px) and (orientation: landscape) {
-  /* Reserve the item row, one line of reason and the controls that center the header. */
-  .today .finding-copy {
-    min-height: calc(168px + clamp(88px, 13dvh, 128px) + clamp(26px, 2.1vw, 32px) + var(--note, 52px) + var(--add, 0px));
-    text-align: left;
-    padding-top: 18px;
-  }
-  .finding-copy[data-single="true"] { --add: 57px; }
-  .finding-copy[data-photo] { --note: 41px; }
-  .finding-copy[data-photo="ready"] { --note: 0px; }
-  .finding-copy span { max-width: none; }
-  .finding-copy .sw-brush { margin-left: 0; }
-  .today-first .finding + .finding-copy { min-height: calc(132px + clamp(112px, 11.6vw, 176px)); }
-  .today-first .finding-copy .sw-brush { color: var(--blue); }
-}
+.finding-clothes .kit-photo[data-cutout] { background: transparent; box-shadow: none; padding: 0; }
+.finding-clothes .kit-photo[data-cutout] img { border-radius: 0; }
+.finding-copy .sw-brush { color: var(--blue); width: 84px; height: 14px; margin: 6px auto; }
+.today-b .finding-copy .sw-brush { color: var(--cream); }
 
 @media (prefers-reduced-motion: no-preference) {
   .finding-piece { animation: finding-swing var(--motion-swing) ease-in-out var(--motion-change) infinite alternate; }
@@ -54,8 +30,8 @@
     animation: finding-try calc(2 * var(--motion-rail)) var(--ease-settle) infinite;
     animation-delay: calc(-1 * var(--motion-signature));
   }
-  .finding .finding-piece:nth-child(3) { animation-delay: calc(-3 * var(--motion-signature)); }
-  .finding:not(:has([data-playing])) .finding-piece { animation-play-state: paused; }
+  .finding-clothes .finding-piece:nth-child(3) { animation-delay: calc(-3 * var(--motion-signature)); }
+  .finding-clothes:not(:has([data-playing])) .finding-piece { animation-play-state: paused; }
 }
 
 @keyframes finding-swing {
