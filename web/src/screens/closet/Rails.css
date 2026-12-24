@@ -150,8 +150,14 @@
   .closet-track[data-lean] .closet-hanging { transition-duration: var(--motion-tap); }
   .closet-track[data-lean="right"] { --lean: -4deg; }
   .closet-track[data-lean="left"] { --lean: 4deg; }
+  /* The hanger follows its clothes a little. Neighbours are never quite in step. */
+  .closet-hanging { animation: closet-sway 5.2s ease-in-out infinite alternate; }
+  .closet-item:nth-child(3n + 2) .closet-hanging { animation-duration: 6.1s; animation-delay: -2.3s; }
+  .closet-item:nth-child(3n) .closet-hanging { animation-duration: 4.7s; animation-delay: -3.9s; }
   .closet-item:active .closet-hanging { transform: rotate(-5deg); transition-duration: var(--motion-tap); }
 }
+@keyframes closet-sway { from { rotate: -.9deg; } to { rotate: 1.1deg; } }
+
 @media (min-width: 900px) and (orientation: landscape) {
   .closet-wall {
     --gutter: var(--edge);

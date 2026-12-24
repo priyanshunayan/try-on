@@ -165,9 +165,10 @@ export function saveFound(store: Store, visitor: string, id: string, found: (Fou
     }
     store.db.prepare('UPDATE items SET image=?,tags=?,category=coalesce(category,?) WHERE visitor=? AND id=?')
       .run(image, JSON.stringify(tags), tags.category, visitor, item)
-    const queue = store.db.prepare('INSERT INTO jobs(visitor,kind,item) VALUES (?,?,?) ON CONFLICT DO NOTHING')
-    queue.run(visitor, 'cut', item)
-    if (!studio && row.list === 'closet') queue.run(visitor, 'iron', item)
+    const queue = store.db.prepare('INSERT INTO jobs(visitor,kind,item,status) VALUES (?,?,?,?) ON CONFLICT DO NOTHING')
+    queue.run(visitor, 'cut', item, 'waiting')
+    // Ironing costs money, so something in a shop is only ironed once it joins the closet.
+    if (!studio) queue.run(visitor, 'iron', item, row.list === 'closet' ? 'waiting' : 'held')
   }
   if (found[0]?.picture) store.discard(row.image as string)
 }
@@ -203,6 +204,10 @@ export function editItem(store: Store, visitor: string, item: Item, changes: Cha
         list=?, inWash=?, version=version+? WHERE visitor=? AND id=?
     `).run(changes.name ?? null, changes.category ?? null, changes.list ?? item.list,
       Number(changes.inWash ?? item.inWash), Number(changed), visitor, item.id)
+    if (changes.list === 'closet') {
+      store.db.prepare("UPDATE jobs SET status='waiting' WHERE visitor=? AND item=? AND kind='iron' AND status='held'")
+        .run(visitor, item.id)
+    }
     if (changed) {
       cutAgain(store, visitor, item.id)
       queueLayers(store, visitor)

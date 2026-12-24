@@ -27,6 +27,7 @@ The brushstroke is Swish's signature. It paints things in, points at what change
 | Tray | Rises from the bottom and can be dragged down to close; on phones the photo scales down from the top to keep the outfit visible |
 | Saving | The heart fills like a dab of paint, with one small ring |
 | Reading an item, getting it ready or checking it in a shop | A soft band of steam passes slowly down the photo, as if it's being pressed. Nothing sits on top of the photo. The name writes itself in when known. It never shows a percentage |
+| Clothes in the closet | Each item hangs from its collar or waistband and its hem drifts in a slow breeze. The gust crosses the rail, so neighbours move one after another. Jackets and trousers move less than T-shirts and dresses. Items on a shelf and items still being prepared stay still. `Breeze` with `loose`, no mask |
 | Preparing the standing photo | An outline figure is sketched by one continuous brush line, then coloured in, looping slowly. When ready, the real photo is painted over it |
 | Checking an item to buy | Closet items flick past beside the new one like clothes on a rail, then slow down and stop on the ones that go with it |
 | We'd buy it | The headline lands like a stamp with a settle, a broad stroke is painted behind it, then the matching items hop in one after another, 120 ms apart |

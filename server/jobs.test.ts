@@ -254,6 +254,20 @@ test('a screenshot becomes one item per picture, home photos are ironed, and del
   expect(files()).toEqual([])
 })
 
+test('a photo checked in a shop is only ironed once the item joins the closet', async () => {
+  stylist.readItems = async () => [{ ...found, studio: false }]
+  tryOn.iron = vi.fn(async () => Buffer.from('ironed'))
+  addItem(store, 'a', data, 'checking')
+  for (let i = 0; i < 4; i++) await batch()
+  expect(tryOn.iron).not.toHaveBeenCalled()
+  const [item] = items(store, 'a')
+  expect(item!.tidying).toBeUndefined()
+  editItem(store, 'a', item!, { list: 'closet' })
+  for (let i = 0; i < 4; i++) await batch()
+  expect(tryOn.iron).toHaveBeenCalledTimes(1)
+  expect(store.read(basename(items(store, 'a')[0]!.photoUrl)).toString()).toBe('ironed')
+})
+
 test('a failed cut-out keeps the photo and never blocks the item', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   tryOn.cutOut = async () => { throw new UserFacingError('No') }

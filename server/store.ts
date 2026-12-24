@@ -46,14 +46,21 @@ const schema = `
   CREATE TABLE spend(day TEXT NOT NULL, visitor TEXT REFERENCES visitors, kind TEXT NOT NULL,
     started INTEGER NOT NULL, micros INTEGER NOT NULL);
   CREATE INDEX daily ON spend(day,visitor);
-  PRAGMA user_version=2;
+  PRAGMA user_version=3;
 `
 
 // Version 2 adds item pictures without a background. Reading a photo again finds what needs turning or ironing.
 const addCleanPictures = `
   ALTER TABLE items ADD COLUMN clean TEXT;
   UPDATE jobs SET status='waiting',attempts=0,due=0 WHERE kind='read' AND status='ready';
-  PRAGMA user_version=2;
+  PRAGMA user_version=3;
+`
+
+// Version 3 irons items that came from "Should I buy this?". Version 2 forgot them.
+const ironBoughtItems = `
+  UPDATE jobs SET status='waiting',attempts=0,due=0 WHERE kind='read' AND status='ready'
+    AND NOT EXISTS (SELECT 1 FROM jobs i WHERE i.visitor=jobs.visitor AND i.item=jobs.item AND i.kind='iron');
+  PRAGMA user_version=3;
 `
 
 export class Store {
@@ -71,7 +78,8 @@ export class Store {
     const version = this.db.prepare('PRAGMA user_version').get()!.user_version
     if (version === 0) this.transaction(() => this.db.exec(schema))
     else if (version === 1) this.transaction(() => this.db.exec(addCleanPictures))
-    else if (version !== 2) throw new Error('Unsupported Swish database version')
+    else if (version === 2) this.transaction(() => this.db.exec(ironBoughtItems))
+    else if (version !== 3) throw new Error('Unsupported Swish database version')
     this.budget = new Budget(this.db, dailyAiUsd)
   }
 

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useLocation } from 'wouter'
 import { Button, type Category, type Item } from '../../kit/index.ts'
 import { itemStatus } from '../../kit/layers.ts'
-import { HangIn, Photo } from '../../kit/motion/index.ts'
+import { Breeze, HangIn, Photo } from '../../kit/motion/index.ts'
 import { reduced } from '../../kit/motion/motion.ts'
 import './Rails.css'
 
@@ -10,6 +10,9 @@ const names = {
   new: 'New items', jacket: 'Jackets', top: 'Tops', dress: 'Dresses', bottom: 'Bottoms',
   shoes: 'Shoes', bag: 'Bags', accessory: 'Accessories',
 } satisfies Record<Category | 'new', string>
+
+// Heavy cloth moves less in a breeze.
+const loose: Partial<Record<Category, number>> = { jacket: .6, top: 1, dress: 1.2, bottom: .75 }
 
 type Kind = keyof typeof names
 
@@ -121,6 +124,9 @@ function Garment({ item, hanging, index }: { item: Item; hanging: boolean; index
   const failed = item.reading === 'failed' || item.layer.status === 'failed'
   const status = itemStatus(item) ?? (item.tidying && 'Getting this ready')
   const clips = item.category === 'bottom' || !item.cutOut
+  const busy = !!status && !failed
+  const image = useRef<HTMLImageElement>(null)
+  const picture = { src: item.photoUrl, alt: '', draggable: false, loading: 'lazy' } as const
   return <button type="button" className="closet-item" onClick={() => navigate('/closet/' + encodeURIComponent(item.id))}
     onAnimationEnd={event => {
       if (event.animationName === 'sw-hang') event.currentTarget.classList.add('closet-settled')
@@ -138,7 +144,9 @@ function Garment({ item, hanging, index }: { item: Item; hanging: boolean; index
                 <path fill="currentColor" d="M0 37Q2 28 35 2Q40 -2 45 2Q78 28 80 37L76 43Q72 33 42 7H38Q8 33 4 43Z" />
               </svg>}
           </>}
-          <Photo src={item.photoUrl} alt="" draggable="false" loading="lazy" busy={!!status && !failed} />
+          {hanging && item.cutOut && !busy
+            ? <><img {...picture} ref={image} /><Breeze image={image} loose={loose[item.category]} /></>
+            : <Photo {...picture} busy={busy} />}
         </span>
       </span>
     </HangIn>

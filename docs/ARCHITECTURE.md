@@ -181,7 +181,7 @@ flowchart TD
 - If ironing fails, the cut-out stays. If the cut-out fails, the photo stays. The item works in all cases.
 - An ironed picture is a new picture. Small details, such as a seam or the exact shade, can be different from the real item.
 - A layer always starts from the visitor's photo, not from the ironed picture.
-- "Should I buy this?" does not iron the item, because the visitor does not own it yet.
+- "Should I buy this?" does not iron the item, because the visitor does not own it yet. The `iron` job waits as `held`. It starts when the visitor adds the item to the closet.
 
 ## The time to wait
 
