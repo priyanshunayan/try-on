@@ -14,11 +14,12 @@ Swish does four jobs:
 | Word | Meaning |
 |---|---|
 | Visitor | One person who uses Swish. A visitor has no account and no password. |
-| Item | One piece of clothing, one pair of shoes or one bag. |
+| Item | One piece of clothing, one pair of shoes, one bag or one accessory, such as sunglasses. |
 | Base | A clean picture of the visitor in plain clothes. Swish makes one base for each visitor. |
 | Layer | A transparent picture of one item, cut to fit the base. |
 | Clip | A mask that hides the part of a top or dress that shows outside a jacket. |
-| Tags | The facts about an item: name, category, colours, pattern, formality and warmth. |
+| Tags | The facts about an item: name, category, colours, pattern, formality, warmth and fit. |
+| Clean picture | The item without its background. The closet shows it. |
 | Job | One slow task that runs in the background. |
 
 ## The full system
@@ -126,12 +127,14 @@ In one test on a Mac with 5 items and real AI, all previews were ready after abo
 
 The queue is a table in SQLite. The server looks for waiting jobs every 250 ms.
 
-There are three kinds of job:
+There are five kinds of job:
 
 | Kind | Result | Approximate cost |
 |---|---|---|
 | `read` | Tags for one item | Less than $0.01 |
 | `base` | The base and its plain clothes | $0.035 |
+| `cut` | The clean picture, cut from the visitor's photo on our server | Free |
+| `iron` | A better clean picture: ironed, straight and complete | $0.031 |
 | `layer` | One layer, and a clip for a jacket | $0.04 |
 
 ```mermaid
@@ -154,6 +157,33 @@ These rules control the queue:
 - A layer job starts only after the base is ready and the item has tags.
 - If the server restarts, all `working` jobs go back to `waiting`.
 - If an item changes during a job, Swish discards the old result.
+
+## From a photo to a clean picture
+
+```mermaid
+flowchart TD
+  A["Photo or screenshot"] --> B["OpenAI finds the items, their tags and their positions"]
+  B --> C{"More than one product picture?"}
+  C -->|Yes| D["Cut the screenshot into one photo for each item"]
+  C -->|No| E["Turn the photo if the item is on its side"]
+  D --> F["Cut out the item on our server"]
+  E --> F
+  F --> G{"Is it a clean shop photo?"}
+  G -->|Yes| H["Keep the cut-out"]
+  G -->|No| I["OpenAI: iron the item and lay it flat"]
+  I --> J["Cut out the ironed item"]
+```
+
+- A screenshot of past orders can give a maximum of 10 items. Swish does not keep the screenshot.
+- Ironing happens last, so it does not delay the previews. Until then, the closet shows the cut-out.
+- If ironing fails, the cut-out stays. If the cut-out fails, the photo stays. The item works in all cases.
+- An ironed picture is a new picture. Small details, such as a seam or the exact shade, can be different from the real item.
+- A layer always starts from the visitor's photo, not from the ironed picture.
+- "Should I buy this?" does not iron the item, because the visitor does not own it yet.
+
+## The time to wait
+
+`GET /api/state` includes `waitSeconds`. The server adds the usual time for each job that the visitor still needs, and a part of the time for the jobs of other visitors. It is an estimate. After an upload is finished, the visitor can close Swish and the work continues.
 
 ## How the try-on works
 
@@ -210,7 +240,7 @@ flowchart LR
 
 - If the outfit has no top, bottom or shoes, the browser uses the plain ones from the base.
 - If the outfit has a jacket, the browser uses its clip on the top or dress.
-- A bag has no layer. It shows as a small picture next to the visitor.
+- A bag or an accessory has no layer. It shows as a small picture next to the visitor. Sunglasses are not put on the face, because Swish never changes the face.
 - An item without a ready layer also shows as a small picture.
 - The browser loads all pictures of the new outfit before it shows them. Thus the visitor does not see half an outfit.
 
@@ -220,7 +250,7 @@ Rules make the outfits. AI only puts them in order and writes the reasons.
 
 ```mermaid
 flowchart TD
-  A["Items in the closet that are not in the wash"] --> B["Rules compare colour, pattern, formality and warmth"]
+  A["Items in the closet that are not in the wash"] --> B["Rules compare colour, light and dark, fit, pattern, formality and warmth"]
   B --> C["Up to 12 good outfits"]
   C --> D{"Is there AI budget?"}
   D -->|No| G["Use the order and reasons from the rules"]
@@ -230,6 +260,22 @@ flowchart TD
   F -->|Yes| H["Show the outfits"]
   G --> H
 ```
+
+The rules are in `shared/style.ts`. The outfit suggestions, the list of items to swap and "Should I buy this?" all use them. These things make an outfit better:
+
+- A known colour pair, such as navy with tan, olive with white, or black with camel.
+- A light item with a dark item.
+- A loose item with a slim or regular item.
+- Shoes and a bag of the same colour family.
+- Items that are as formal as the occasion.
+
+These things make an outfit worse:
+
+- Two dark colours that are almost the same, such as navy with black.
+- Two strong colours, or two different patterns.
+- Items with different levels of formality or warmth.
+
+If there are more than 3 good outfits, Swish does not show the weak ones. Swish also changes the items from one outfit to the next. After a swap, the rules write the new sentence. If the colours do not work, the sentence says so.
 
 - The rules avoid outfits that the visitor wore today or in the last 2 days.
 - The AI can choose only from the list that the rules made. It cannot invent an item.
@@ -275,6 +321,8 @@ erDiagram
   }
   items {
     text id
+    text image
+    text clean
     text list "closet, wishlist or checking"
     text tags
     int inWash
@@ -337,6 +385,7 @@ This is the data that goes to OpenAI:
 | Read an item | The item photo |
 | Rank outfits | Item tags and the occasion. No photos. |
 | Make a base | The cropped body photo |
+| Iron an item | The item photo |
 | Make a layer | The base picture and the item photo |
 
 The OpenAI key is only on the server. The image worker process does not get the key.
@@ -346,7 +395,7 @@ The OpenAI key is only on the server. The image worker process does not get the 
 | Limit | Value |
 |---|---|
 | AI spend for all visitors | $10 for each UTC day (`DAILY_AI_USD`) |
-| Image jobs for one visitor | 60 for each UTC day |
+| Image jobs for one visitor | 100 for each UTC day |
 | Requests from one IP address | 300 each minute, and 3,000 each minute for pictures |
 | New sessions from one IP address | 10 each hour |
 
