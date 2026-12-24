@@ -161,7 +161,14 @@ export function candidates(input: SuggestInput) {
   return remaining.length ? remaining : ranked({ ...input, avoid: undefined }, 'suggest')
 }
 
-export const worthBuying = (outfits: number, similar: number) => outfits >= 3 && similar < 2
+// What an item has to go with. A closet with two pairs of trousers can't give a new top three outfits.
+function partners({ category }: StylistItem, owned: StylistItem[]) {
+  const count = (kind: Category) => owned.filter(item => item.category === kind).length
+  if (category === 'top') return count('bottom')
+  if (category === 'bottom') return count('top')
+  if (category === 'dress') return 1
+  return count('top') * count('bottom') + count('dress')
+}
 
 export function judge(candidate: StylistItem, closet: StylistItem[]): Verdict {
   const owned = closet.filter(item => item.id !== candidate.id)
@@ -172,5 +179,12 @@ export function judge(candidate: StylistItem, closet: StylistItem[]): Verdict {
   const outfits = ranked({
     items: [...owned, candidate], occasion: closestOccasion[candidate.formality], mustInclude: candidate.id, count: 12,
   }, 'judge')
-  return { outfits, similarIds, buy: worthBuying(outfits.length, similarIds.length) }
+  const enough = outfits.length >= Math.max(1, Math.min(3, partners(candidate, owned)))
+  const buy = enough && similarIds.length < 2
+  const reason = !outfits.length ? 'Nothing in your closet goes with it.'
+    : similarIds.length > 1 ? `You already have ${similarIds.length} like it.`
+    : !enough ? 'It goes with too few of your clothes.'
+    : similarIds.length ? 'It goes with a lot of what you own.'
+    : 'It goes with what you own, and you have nothing like it.'
+  return { outfits, similarIds, buy, reason }
 }

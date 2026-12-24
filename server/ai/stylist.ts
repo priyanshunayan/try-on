@@ -28,9 +28,11 @@ For each outfit say why it works. ${voice}`
 
 export const verdictInstructions = `${taste}
 
-The person is in a shop, thinking of buying the item marked NEW. Be honest: most things are not worth buying.
-Give every really good and clearly different outfit it makes with clothes they own. Each needs either a dress, or one top and one bottom, and never more than one item of each kind. Don't count the same outfit twice because of other shoes, bags or accessories. Give none rather than a weak one. Don't say in a sentence whether to buy it.
+The person is in a shop, thinking of buying the item marked NEW.
+Give every really good and clearly different outfit it makes with clothes they own. Each needs either a dress, or one top and one bottom, and never more than one item of each kind. Don't count the same outfit twice because of other shoes, bags or accessories. Give none rather than a weak one.
 List as similar only items they own that do the same job: same kind, close in colour and about as dressed up.
+Then decide honestly whether it's worth buying for this closet. Buy if it adds something the closet lacks and they would wear it often. In a small closet, going with most of what they own is enough. Skip if they already have something that does the same job, if it goes with little they own, or if its colour or cut is wrong for them.
+The verdict reason is the one fact that decided it, and must agree with the decision and with the outfits and similar items you gave. For example "It goes with both your trousers, and you have no other plain T-shirt." or "Your navy blazer already does this job." Don't write "buy", "skip" or "NEW" in it.
 For each outfit say why it works. ${voice}`
 
 export const opinionInstructions = `${taste}
@@ -43,7 +45,9 @@ function object(properties: Record<string, object>) {
 }
 const outfit = object({ items: integers, reason: { type: 'string' } })
 export const outfitSchema = object({ outfits: { type: 'array', items: outfit } })
-export const verdictSchema = object({ outfits: { type: 'array', items: outfit }, similar: integers })
+export const verdictSchema = object({
+  outfits: { type: 'array', items: outfit }, similar: integers, buy: { type: 'boolean' }, reason: { type: 'string' },
+})
 export const opinionSchema = object({ reason: { type: 'string' } })
 
 function image(picture: Buffer) {

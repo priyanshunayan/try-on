@@ -68,9 +68,9 @@
 - **buy.boxnote:** Make sure the whole item is visible.
 - **buy.list:** Swish will show you: / Outfits that include it / Similar items in your closet / How it might look on you if you've added your photo
 - **yes.title:** We'd buy it
-- **yes.reasons:** Goes with 4 outfits from your closet / We found nothing similar in your closet
+- **yes.reasons:** (the stylist's reason) / You could make 4 outfits with it / You have 1 similar jacket in your closet
 - **yes.buttons:** Save to wishlist / Add to closet
 - **no.title:** We'd skip it
-- **no.reasons:** You have 2 similar jackets in your closet / We found just 1 new outfit with it
+- **no.reasons:** (the stylist's reason) / You have 2 similar jackets in your closet / You could make 1 outfit with it
 - **no.buttons:** Check another item / Save to wishlist
 - **buy.note:** Swish can't tell you which size to buy or how it will fit.

@@ -37,7 +37,7 @@
 .today-links .kit-button { flex: 1; }
 .today .kit-sheet header button { flex: none; }
 @media (max-height: 710px) {
-  .today .kit-sheet { gap: 9px; padding-block: 12px calc(14px + env(safe-area-inset-bottom)); }
+  .today .kit-sheet { gap: 9px; padding-block: 24px calc(14px + env(safe-area-inset-bottom)); }
   .today-choices .kit-item img, .today-choices .today-slot span { height: 65px; }
   .today-choices .kit-item, .today-choices .today-slot { font-size: 12px; }
   .today .kit-sheet h2 { font-size: 23px; }

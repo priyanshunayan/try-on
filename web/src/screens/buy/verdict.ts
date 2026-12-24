@@ -29,7 +29,6 @@ export function categoryChange(item: Item, category: Category) {
 }
 
 export function similarReason(category: Category, count: number) {
-  if (!count) return 'We found nothing similar in your closet'
   if (category === 'shoes' || (category === 'bottom' && count === 1)) {
     return `You have ${count} similar ${count === 1 ? 'pair' : 'pairs'} of ${labels[category].toLowerCase()} in your closet`
   }
@@ -37,11 +36,8 @@ export function similarReason(category: Category, count: number) {
   return `You have ${count} similar ${count === 1 ? category : plural} in your closet`
 }
 
-export function outfitReason({ buy, outfits }: Verdict) {
-  const count = outfits.length
-  if (!count) return 'We found no new outfits with it'
-  if (buy) return `Goes with ${count} ${count === 1 ? 'outfit' : 'outfits'} from your closet`
-  return count === 1 ? 'We found just 1 new outfit with it' : `We found ${count} new outfits with it`
+export function outfitReason(count: number) {
+  return `You could make ${count} ${count === 1 ? 'outfit' : 'outfits'} with it`
 }
 
 export function comparisons(closet: Item[], verdict: Verdict) {

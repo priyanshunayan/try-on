@@ -47,7 +47,6 @@ export function Preview({ current, outfits = [], index, show, wipe, items, prelo
   if (first) return <>
     <FirstOutfitSweep>{deck}</FirstOutfitSweep>
     <div className="today-first-copy">
-      <h1>Here's your first outfit</h1>
       <p>{count} {count === 1 ? 'item' : 'items'} from your closet</p>
       {wait}
       <Button variant="plain" aria-label="Continue to Today" onClick={finish}>→</Button>

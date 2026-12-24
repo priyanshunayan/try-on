@@ -293,18 +293,20 @@ We wrote the instructions ourselves. We examined these public stylist skills for
 
 ## How "Should I buy this?" decides
 
-The AI stylist sees the new item and the closet. It gives the good outfits and the similar items. A fixed rule makes the decision from those two numbers. If the AI is not available, the rules find the outfits and the similar items.
+The AI stylist sees the new item and the closet. It gives the good outfits and the similar items. Then it decides, and it gives the fact that decided it in one sentence. The screen shows that sentence below the answer.
 
 ```mermaid
 flowchart TD
   A["Photo of the new item"] --> B["AI reads the tags"]
   B --> C["AI makes good outfits with this item and the closet"]
   B --> D["AI finds items in the closet that do the same job"]
-  C --> E{"3 or more outfits, and fewer than 2 similar items?"}
+  C --> E{"AI decides: does it add something useful to this closet?"}
   D --> E
   E -->|Yes| F["We'd buy it"]
   E -->|No| G["We'd skip it"]
 ```
+
+If the AI is not available, the rules decide. They say yes if the item makes 3 outfits and there are fewer than 2 similar items. In a small closet, the item needs only as many outfits as there are items to wear it with.
 
 For the rules, an item is similar if it has the same category, colour family and pattern, and almost the same formality.
 

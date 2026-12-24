@@ -6,8 +6,11 @@
   --yellow: #ffc629;
   --red: #d8231f;
   --display: 'Bricolage', system-ui, sans-serif; --body: 'DM Sans', system-ui, sans-serif;
+  /* The heading of Today and Closet. */
+  --title: clamp(25px, 12vw - 12px, 38px);
   --nav-height: 72px;
 }
+@media (min-width: 900px) and (orientation: landscape) { :root { --title: clamp(42px, 4vw, 56px); } }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.45 var(--body); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -0.035em; line-height: 1; margin: 0; text-wrap: balance; }

@@ -76,6 +76,8 @@ export type Suggestion = Pick<Outfit, 'itemIds' | 'occasion' | 'reason'>
 
 export type Verdict = {
   buy: boolean
+  /** One sentence on what decided it. */
+  reason: string
   /** Every new outfit the item makes with closet items, best first. */
   outfits: Suggestion[]
   /** Similar items already in the closet. */

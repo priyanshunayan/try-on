@@ -30,7 +30,7 @@ beforeEach(() => {
     async readItems() { return [found] },
     async suggest() { return [] },
     async opinion() { return '' },
-    async judge() { return { buy: false, outfits: [], similarIds: [] } },
+    async judge() { return { buy: false, reason: '', outfits: [], similarIds: [] } },
   }
   tryOn = {
     async prepareBase(input) {

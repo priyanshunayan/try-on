@@ -60,7 +60,8 @@ export function createFakeStylist(): Stylist {
       const similarIds = closet.filter(i => i.category === candidate.category).map(i => i.id)
       const outfits = suggest({ items: [candidate, ...closet], mustInclude: candidate.id,
         occasion: 'everyday', count: closet.length }).filter(o => o.itemIds.length > 1)
-      return { buy: outfits.length > similarIds.length, outfits, similarIds }
+      const buy = outfits.length > similarIds.length
+      return { buy, reason: buy ? 'It goes with a lot of what you own.' : 'You already have one like it.', outfits, similarIds }
     },
   }
 }

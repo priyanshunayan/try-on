@@ -59,8 +59,8 @@ function Daily({ owned, items, available, photo, date, chosen, changeOccasion }:
   return <main className="today kit-split" data-first={first} data-note={!photo} data-flat={!photo?.baseUrl}
     data-preview={!!current || !!outfits || finding}>
     <header>
-      {!first && <h1>Wear this today</h1>}
-      <Controls occasion={occasion} change={changeOccasion} current={current} />
+      <h1>{first ? "Here's your first outfit" : 'Wear this today'}</h1>
+      {!first && <Controls occasion={occasion} change={changeOccasion} current={current} />}
     </header>
     {finding && <Finding items={items} wait={wait} />}
     {current ? <Preview {...{ current, outfits, index, wipe, items, preload, photo, first, finish, open, opinionState, wait }} show={moveTo} />

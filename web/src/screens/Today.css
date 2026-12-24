@@ -4,8 +4,9 @@
   --gutter: clamp(14px, 5vw, 22px);
   --top: env(safe-area-inset-top);
   --available: calc(100dvh - var(--nav-height) - env(safe-area-inset-bottom) - var(--top));
-  --stage: max(300px, var(--available) - var(--reserved) - var(--note, 0px));
+  --stage: max(270px, var(--available) - var(--head) - var(--reserved) - var(--note, 0px));
   --reserved: 146px;
+  --head: 64px;
   --studio: #eef0f2;
   position: relative;
   padding-top: var(--top);
@@ -18,13 +19,13 @@
   justify-content: space-between;
 }
 .today > header {
-  height: 54px;
-  padding-inline: var(--gutter) 10px;
+  position: relative;
+  height: var(--head);
+  padding: 8px var(--gutter) 0;
   z-index: 2;
 }
-.today h1 { font-size: clamp(19px, 6vw, 26px); letter-spacing: -.045em; }
+.today h1 { font-size: var(--title); white-space: nowrap; }
 .today-controls { gap: 6px; }
-.today-controls:not(:has(button))::after { content: ""; width: 44px; }
 .today-controls label { position: relative; }
 .today-controls select {
   appearance: none;
@@ -40,7 +41,6 @@
 .today-controls option { color: var(--ink); }
 .today-controls label svg { position: absolute; right: 0; top: 13px; pointer-events: none; }
 .today-controls [aria-pressed="true"] { color: var(--blue); }
-.today-controls:only-child { flex: 1; }
 
 .today .sw-window { grid-template-columns: 100%; }
 .today .sw-arrows, .today-preview:not(.paging) .sw-sweep { display: none; }
@@ -131,29 +131,25 @@
   color: var(--blue);
 }
 
-.today[data-preview="true"] > header {
+.today .today-controls button {
   position: absolute;
-  inset: calc(14px + var(--top)) 14px auto 4%;
-  display: block;
-  height: auto;
-  padding: 0;
-  pointer-events: none;
+  top: calc(100% + 10px);
+  right: 10px;
+  background: var(--paper);
 }
-.today:where([data-preview="true"]) > header h1 { width: 4.6em; font-size: clamp(19px, 5.8vw, 26px); }
-.today .today-controls > * { pointer-events: auto; }
-.today .today-controls button { position: absolute; top: -4px; right: 0; background: var(--paper); }
-.today[data-flat="true"] .kit-flat { margin-top: 90px; max-height: calc(100% - 90px); }
 .today[data-flat="true"] .kit-flat .kit-photo { width: min(43%, 34cqh); }
 .today[data-flat="true"] .kit-flat:has(:nth-child(5)) .kit-photo { width: min(29%, 32cqh); }
 
 .today-first-copy {
   min-height: 114px;
+  display: grid;
+  align-content: center;
   position: relative;
   padding: 16px var(--gutter);
 }
-.today-first-copy h1 { width: auto; font-size: min(8vw, 32px); }
-.today-first-copy p { margin-top: 6px; }
-.today-first-copy button { position: absolute; right: 14px; top: 22px; font-size: 24px; }
+.today-first-copy p { font: 600 18px/1.2 var(--display); }
+.today-first-copy p + p { margin-top: 6px; }
+.today-first-copy button { position: absolute; right: 14px; top: calc(50% - 22px); font-size: 24px; }
 @media (max-width: 430px) {
   .today-panel { padding-inline: 10px; }
   .today-items { gap: 0; }
@@ -165,15 +161,14 @@
 }
 @media (max-width: 364px) {
   .today-controls select { font-size: 13px; }
-  .today-first-copy h1 { font-size: 25px; }
   .today-items { width: 100%; justify-content: space-evenly; }
   .today-another.kit-button {
     position: absolute;
-    top: calc(var(--top) + var(--stage) - 56px);
+    top: calc(var(--top) + var(--head) + var(--stage) - 56px);
     left: 10px;
     background: var(--paper);
   }
-  .today[data-flat="true"] .kit-flat { margin-top: 40px; max-height: calc(100% - 150px); max-width: 70cqh; padding: 0; }
+  .today[data-flat="true"] .kit-flat { max-height: calc(100% - 110px); max-width: 70cqh; padding: 0; }
   .today[data-flat="true"] .kit-flat .kit-photo { width: min(40%, 24cqh); }
   .today-reason { padding-inline: 10px; }
   .today-reason:has(> p[role="status"]) { font-size: 13px; }
@@ -189,7 +184,7 @@
     height: auto;
     position: static;
   }
-  .today.kit-split h1 { font-size: clamp(38px, 4vw, 58px); width: auto; }
+  .today.kit-split h1 { white-space: normal; }
   .today .today-controls { margin: 20px 0 32px; }
   .today .today-controls label, .today .today-controls .kit-button {
     position: relative;
@@ -224,7 +219,6 @@
   .today .today-items .kit-item { width: min(15%, 82px); height: 82px; }
   .today[data-flat="true"] .kit-flat { margin: 0; max-height: 100%; }
   .today-first-copy { padding: 0; }
-  .today-first-copy h1 { max-width: 6em; }
   .today-first-copy p { margin-top: 16px; font-size: 20px; }
   .today-first-copy button { position: static; margin-top: 24px; background: var(--mist); width: 56px; }
   .today:has(.kit-empty)::before {

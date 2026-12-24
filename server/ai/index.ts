@@ -1,7 +1,7 @@
 import { opinion } from '../../shared/style.ts'
 import type { AiConfig, SpendKind, Stylist } from '../contracts.ts'
 import { imageUrl, parseItems, readInstructions, readSchema } from './read.ts'
-import { candidates, judge, worthBuying, closestOccasion } from './rules.ts'
+import { candidates, judge, closestOccasion } from './rules.ts'
 import { closetContent, opinionInstructions, opinionSchema, outfitInstructions, outfitSchema, parseOutfits,
   validReason, verdictInstructions, verdictSchema } from './stylist.ts'
 
@@ -77,10 +77,12 @@ export function createStylist(config: AiConfig): Stylist {
       })
       const outfits = parseOutfits(result, items, { occasion: closestOccasion[candidate.formality], include: candidate.id })
         .filter(outfit => outfit.itemIds.length > 1)
-      const { similar } = result as { similar: number[] }
+      const { similar, buy, reason } = result as { similar: number[]; buy: boolean; reason: unknown }
       const similarIds = [...new Set(similar)].map(n => items[n - 1])
         .filter(item => item !== undefined && item !== candidate && item.category === candidate.category).map(item => item!.id)
-      return { outfits, similarIds, buy: worthBuying(outfits.length, similarIds.length) }
+      // An answer that contradicts itself is worse than our own plain one.
+      if (typeof buy !== 'boolean' || !validReason(reason) || (buy && !outfits.length)) throw new Error('The stylist gave no usable verdict.')
+      return { outfits, similarIds, buy, reason: reason.trim() }
     },
     async opinion(clothes, occasion, pictures) {
       if (!pictures) return opinion(clothes, occasion)

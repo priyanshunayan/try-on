@@ -12,31 +12,25 @@ export function Reasons({ item, closet, verdict, small }: Props) {
   </>
 
   const { matches, similar } = comparisons(closet, verdict)
-  const { buy } = verdict
+  const { buy, reason } = verdict
   const title = <h1>{buy ? "We'd buy it" : "We'd skip it"}</h1>
-  const outfits = <div className={verdict.outfits.length > 1 ? 'buy-reason buy-good' : 'buy-reason'}>
-    <p>{outfitReason(verdict)}</p>
-    {matches.length > 0 && <Rail items={[]} matches={
-      <div className="buy-row">
-        {matches.map((i, index) => <HopIn key={i.id} index={index}><ItemTile item={i} /></HopIn>)}
-      </div>
-    } />}
+  const outfits = matches.length > 0 && <div className="buy-reason">
+    <p>{outfitReason(verdict.outfits.length)}</p>
+    <Rail items={[]} matches={<div className="buy-row">
+      {matches.map((i, index) => <HopIn key={i.id} index={index}><ItemTile item={i} /></HopIn>)}
+    </div>} />
   </div>
-  const pictures = <div className="buy-row">
-    {similar.map(i => <ItemTile key={i.id} item={i} />)}
-  </div>
-  const summary = <p>{similarReason(item.category, verdict.similarIds.length)}</p>
-  const duplicates = <div className="buy-reason">
-    {(buy || similar.length > 0) && summary}
-    {buy ? pictures : <SwingAway similar={similar.length ? pictures : summary}>
-      <ItemTile item={item} label="New" />
-    </SwingAway>}
+  const pictures = <div className="buy-row">{similar.map(i => <ItemTile key={i.id} item={i} />)}</div>
+  const duplicates = similar.length > 0 && <div className="buy-reason">
+    <p>{similarReason(item.category, verdict.similarIds.length)}</p>
+    {buy ? pictures : <SwingAway similar={pictures}><ItemTile item={item} label="New" /></SwingAway>}
   </div>
 
-  const compact = matches.length > 0 && (similar.length > 0 || !buy)
-  return <div className={(buy ? 'buy-yes' : 'buy-no') + (compact ? ' buy-compact' : '')}>
-    <div aria-live="polite">{buy ? <Stamp>{title}</Stamp> : title}</div>
-    {buy ? outfits : duplicates}
-    {buy ? duplicates : outfits}
+  return <div className={(buy ? 'buy-yes' : 'buy-no') + (outfits && duplicates ? ' buy-compact' : '')}>
+    <div aria-live="polite">
+      {buy ? <Stamp>{title}</Stamp> : title}
+      <p className="buy-why">{reason}</p>
+    </div>
+    {buy ? <>{outfits}{duplicates}</> : <>{duplicates}{outfits}</>}
   </div>
 }

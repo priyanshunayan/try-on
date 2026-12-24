@@ -80,7 +80,7 @@ body:has(.kit-tray[open]) { overflow: hidden; }
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px clamp(16px, 5.6vw, 22px) calc(24px + env(safe-area-inset-bottom));
+  padding: 28px clamp(16px, 5.6vw, 22px) calc(24px + env(safe-area-inset-bottom));
 }
 .kit-sheet header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kit-sheet h2, .kit-empty h2 { font-size: 27px; color: var(--ink); }

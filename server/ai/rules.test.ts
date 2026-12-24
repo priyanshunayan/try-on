@@ -157,7 +157,7 @@ describe('buy verdict', () => {
     const formal = item('blazer', 'jacket', { formality: 5, colours: ['burgundy'], pattern: 'patterned' })
     const gym = ['a', 'b', 'c'].map(id => item(id, 'top', { formality: 1, warmth: 1 }))
     gym.push(item('shorts', 'bottom', { formality: 1, warmth: 1 }))
-    expect(judge(formal, gym)).toEqual({ buy: false, outfits: [], similarIds: [] })
+    expect(judge(formal, gym)).toEqual({ buy: false, reason: 'Nothing in your closet goes with it.', outfits: [], similarIds: [] })
   })
 
   it('counts compatible shirts and jeans with a navy jacket at its closest occasion', () => {
@@ -178,7 +178,7 @@ describe('buy verdict', () => {
   })
 
   it('needs something already owned, even for a dress', () => {
-    expect(judge(dress, [])).toEqual({ buy: false, outfits: [], similarIds: [] })
+    expect(judge(dress, [])).toEqual({ buy: false, reason: 'Nothing in your closet goes with it.', outfits: [], similarIds: [] })
     expect(judge(dress, [shoes]).outfits).toHaveLength(1)
   })
 
@@ -186,11 +186,17 @@ describe('buy verdict', () => {
     const closet = [bottom, shoes, item('boots', 'shoes'), bag, item('purse', 'bag'), jacket]
     const verdict = judge(top, closet)
     expect(verdict.outfits).toHaveLength(2)
-    expect(verdict.buy).toBe(false)
     const withCoat = judge(top, [...closet, item('coat', 'jacket')])
     expect(withCoat.outfits).toHaveLength(3)
     expect(withCoat.outfits.every(o => o.itemIds.includes('top'))).toBe(true)
-    expect(withCoat.buy).toBe(true)
+  })
+
+  it('asks for no more outfits than a small closet can give', () => {
+    const navy = item('navy trousers', 'bottom', { colours: ['navy'] })
+    const tan = item('tan', 'top', { colours: ['tan'] })
+    expect(judge(tan, [navy, item('black', 'bottom', { colours: ['black'] })])).toMatchObject({ buy: true, similarIds: [] })
+    const gym = ['a', 'b', 'c'].map(id => item(id, 'bottom', { formality: 5, warmth: 5 }))
+    expect(judge({ ...tan, formality: 2, warmth: 2 }, [navy, ...gym])).toMatchObject({ buy: false, reason: 'It goes with too few of your clothes.' })
   })
 
   it('checks category, colour family and pattern before applying the two-item threshold', () => {

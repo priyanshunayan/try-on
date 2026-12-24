@@ -54,9 +54,9 @@
 .buy-example p { color: var(--muted); font-size: clamp(14px, 4vw, 16px); }
 .buy-start section { font-size: clamp(16px, 4.35vw, 18px); }
 .buy-start ul { list-style: none; padding: 0; margin: 0; }
-.buy-start li, .buy-reason p { display: flex; align-items: center; gap: 10px; }
+.buy-start li { display: flex; align-items: center; gap: 10px; }
 .buy-start li { margin-top: 10px; }
-.buy-start li::before, .buy-reason p::before {
+.buy-start li::before {
   content: '';
   flex: none;
   width: 8px;
@@ -123,16 +123,9 @@
 .buy-yes, .buy-no { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .buy-yes > :first-child { text-align: center; margin: -12px 0 -4px; }
 .buy-no h1 { font-size: clamp(36px, 11vw, 44px); }
-/* New outfits are good news even when the answer is no. */
-.buy-no .buy-reason:not(.buy-good) p::before {
-  width: 16px;
-  height: 16px;
-  border: 0;
-  margin: 0;
-  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
-    linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
-}
-.buy-reason p { font-weight: 700; font-size: clamp(15px, 4.1vw, 17px); }
+.buy-why { font: 600 clamp(18px, 5vw, 22px)/1.2 var(--display); letter-spacing: -.02em; text-wrap: balance; margin-top: 8px; }
+.buy-yes .buy-why { margin-top: 0; }
+.buy-reason p { color: var(--muted); font-weight: 650; font-size: clamp(15px, 4.1vw, 17px); }
 .buy-row {
   display: grid;
   grid-auto-flow: column;
@@ -210,10 +203,11 @@
   .buy-yes, .buy-no { gap: var(--spacing); }
   .buy-yes .sw-stamp { padding-block: min(2dvh, 20px); }
   .buy-sheet .sw-rail { overflow: visible; }
-  .buy-reason p { font-size: clamp(17px, 1.4vw, 21px); }
+  .buy-why { font-size: clamp(22px, 2vw, 30px); }
+  .buy-reason p { font-size: clamp(16px, 1.3vw, 19px); }
   .buy-sheet .buy-row, .buy .sw-away .buy-row {
     grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     overflow: visible;
   }
   .buy-sheet .kit-item img { height: clamp(60px, 9dvh, 105px); }

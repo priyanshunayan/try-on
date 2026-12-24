@@ -176,12 +176,16 @@ it('judges a new item on real outfits and items that do the same job', async () 
   const tee = { ...top, id: 'tee', name: 'Navy tee' }
   const shorts = { ...jeans, id: 'shorts', name: 'Tan shorts' }
   const closet = [jeans, pants, shorts, tee]
-  reply({ outfits: [outfit([1, 2]), outfit([1, 3]), outfit([1, 4]), outfit([5, 2])], similar: [5, 1, 2, 99] })
+  reply({ outfits: [outfit([1, 2]), outfit([1, 3]), outfit([1, 4]), outfit([5, 2])], similar: [5, 1, 2, 99],
+    buy: true, reason: 'It goes with all three of your trousers.' })
   const verdict = await stylist.judge(top, closet, pictures)
-  expect(verdict).toMatchObject({ buy: true, similarIds: ['tee'] })
+  expect(verdict).toMatchObject({ buy: true, reason: 'It goes with all three of your trousers.', similarIds: ['tee'] })
   expect(ids(verdict.outfits)).toEqual([[top.id, 'jeans'], [top.id, 'pants'], [top.id, 'shorts']])
-  reply({ outfits: [outfit([1, 2])], similar: [] })
-  expect((await stylist.judge(top, closet, pictures)).buy).toBe(false)
+  const reason = 'Your navy tee already does this job.'
+  reply({ outfits: [outfit([1, 2])], similar: [5], buy: false, reason })
+  expect(await stylist.judge(top, closet, pictures)).toMatchObject({ buy: false, reason })
+  reply({ outfits: [], similar: [], buy: true, reason })
+  await expect(stylist.judge(top, closet, pictures)).rejects.toThrow('no usable verdict')
 })
 
 it('gives an honest opinion, or our own when the sentence is unusable', async () => {

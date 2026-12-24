@@ -19,8 +19,8 @@ function outfit(...ids: string[]): Suggestion {
   return { itemIds: [candidate.id, ...ids], occasion: 'work', reason: '' }
 }
 
-const skip: Verdict = { buy: false, outfits: [outfit('shirt')], similarIds: ['blue', 'grey'] }
-const buy: Verdict = { buy: true, outfits: [outfit('shirt', 'jeans'), outfit('shirt', 'skirt')], similarIds: [] }
+const skip: Verdict = { buy: false, reason: 'You have two like it.', outfits: [outfit('shirt')], similarIds: ['blue', 'grey'] }
+const buy: Verdict = { buy: true, reason: 'It goes with a lot.', outfits: [outfit('shirt', 'jeans'), outfit('shirt', 'skirt')], similarIds: [] }
 
 it('withholds a skip until three owned items have been read, without waiting for layers', () => {
   const items: Item[] = [candidate, owned('blue'), owned('shirt'), { ...owned('grey'), reading: 'waiting' },
@@ -47,14 +47,10 @@ it('leads with the reason for the verdict and shows both groups of pictures', ()
     return renderToStaticMarkup(<Reasons item={candidate} closet={closet} verdict={verdict} small={false} />)
   }
   const no = render(skip)
-  expect(no).toMatch(/skip it.*You have 2 similar jackets.*blue.jpg.*grey.jpg.*just 1 new outfit.*shirt.jpg/s)
-  expect(render(buy)).toMatch(/buy it.*Goes with 2 outfits.*shirt.jpg.*nothing similar/s)
-})
-
-it('handles no outfits, a single outfit and more than one for either verdict', () => {
-  expect(outfitReason({ ...skip, outfits: [] })).toBe('We found no new outfits with it')
-  expect(outfitReason({ ...skip, buy: true })).toBe('Goes with 1 outfit from your closet')
-  expect(outfitReason({ ...buy, buy: false })).toBe('We found 2 new outfits with it')
+  expect(no).toMatch(/skip it.*You have two like it.*2 similar jackets.*blue.jpg.*grey.jpg.*1 outfit with it.*shirt.jpg/s)
+  expect(render(buy)).toMatch(/buy it.*It goes with a lot.*2 outfits with it.*shirt.jpg/s)
+  expect(render(buy)).not.toContain('similar')
+  expect(render({ ...skip, outfits: [] })).not.toContain('outfit')
 })
 
 it('counts individual clothes and pairs correctly', () => {
