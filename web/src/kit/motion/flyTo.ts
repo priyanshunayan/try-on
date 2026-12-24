@@ -1,4 +1,4 @@
-import { easeOut, ms, reduced } from './motion.ts'
+import { easeOut, easeSweep, ms, reduced } from './motion.ts'
 
 const flights = new WeakMap<HTMLElement, () => void>()
 
@@ -23,7 +23,7 @@ export function flyTo(element: HTMLElement, target: HTMLElement) {
   const flight = copy.animate([
     { transform: 'none', opacity: 1 },
     { transform: `translate(${dx}px, ${dy}px) scale(.1)`, opacity: .6 },
-  ], { duration: ms.screen, easing: easeOut })
+  ], { duration: ms.screen, easing: easeSweep })
 
   function clear() {
     flight.onfinish = flight.oncancel = null

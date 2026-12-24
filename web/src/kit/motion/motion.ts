@@ -1,6 +1,8 @@
 // Milliseconds. Keep the CSS tokens in sync (checked in motion.test.ts).
-export const ms = { tap: 120, change: 220, screen: 320, signature: 700, hang: 25, hop: 60 }
+export const ms = { tap: 150, move: 420, change: 450, screen: 700, wipe: 1100, signature: 1500, hang: 60, hop: 120 }
 export const easeOut = 'cubic-bezier(.2,.8,.2,1)'
+// For the brush: starts gently, so the eye can follow it across.
+export const easeSweep = 'cubic-bezier(.45,0,.25,1)'
 export const easeSettle = 'linear(0, .28 12%, .72 28%, .95 44%, 1.045 60%, 1.02 78%, 1)'
 
 export function reduced() {
@@ -15,8 +17,8 @@ export function stagger(kind: 'hang' | 'hop', index: number, still = false) {
 
 export function settleTime(remaining: number, velocity: number, still = false) {
   if (still || !remaining) return 0
-  if (!velocity) return ms.screen
-  return Math.round(Math.max(ms.tap, Math.min(ms.screen, Math.abs(remaining / velocity))))
+  if (!velocity) return ms.move
+  return Math.round(Math.max(ms.tap, Math.min(ms.move, Math.abs(remaining / velocity))))
 }
 
 export function swipeIndex(index: number, count: number, dx: number, width: number, velocity: number) {

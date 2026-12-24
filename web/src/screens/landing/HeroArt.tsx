@@ -1,13 +1,49 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './hero.css'
 
+const outfits = ['coat', 'dress', 'knit', 'yellow', 'suit']
+const HOLD = 2600
+const CHANGE = 1600
+
+function still() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export function HeroArt() {
-  const [loaded, setLoaded] = useState(0)
-  const onLoad = () => setLoaded(count => count + 1)
+  const art = useRef<HTMLDivElement>(null)
+  const images = useRef<(HTMLImageElement | null)[]>([])
+  const [ready, setReady] = useState(false)
+  // Which outfit is on, and which one it replaced.
+  const [{ on, off }, setOutfit] = useState({ on: 0, off: -1 })
+  const [paused, setPaused] = useState(false)
+  const [visible, setVisible] = useState(true)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry!.isIntersecting))
+    observer.observe(art.current!)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!ready || paused || !visible || still()) return
+    let current = true
+    const next = (on + 1) % outfits.length
+    const timer = setTimeout(async () => {
+      const image = images.current[next]!
+      image.src ||= `/img/${outfits[next]}.webp`
+      // Wait for the picture, so a slow connection never shows half an outfit.
+      await image.decode().catch(() => {})
+      if (current && image.naturalWidth && !document.hidden) setOutfit({ on: next, off: on })
+    }, off < 0 ? HOLD : HOLD + CHANGE)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [ready, paused, visible, on, off])
 
   return (
-    <div className="landing-art" aria-hidden="true" data-ready={loaded === 2}>
-      <svg viewBox="0 0 390 474" preserveAspectRatio="none" fill="var(--cream)">
+    <div className="landing-art" data-ready={ready} ref={art}>
+      <svg aria-hidden="true" viewBox="0 0 390 474" preserveAspectRatio="none" fill="var(--cream)">
         <path d="M10 344C26 262 180 244 297 157C374 100 348 59 235 115
           L249 132C348 80 376 104 297 169C180 270 31 308 32 346
           L30 338 26 348 27 336 20 344 23 333 15 345 17 335Z" />
@@ -20,8 +56,14 @@ export function HeroArt() {
             M34 349C30 312 180 272 297 170C377 105 348 81 250 133" />
         </g>
       </svg>
-      <img src="/img/coat.webp" width="614" height="1052" alt="" onLoad={onLoad} />
-      <img src="/img/dress.webp" width="614" height="1052" alt="" onLoad={onLoad} />
+      {outfits.map((outfit, i) => (
+        <img key={outfit} ref={image => { images.current[i] = image }} src={i ? undefined : `/img/${outfit}.webp`}
+          className={i === on ? 'is-on' : i === off ? 'is-off' : ''} width="614" height="1052" alt=""
+          onLoad={i ? undefined : () => setReady(true)} />
+      ))}
+      <button type="button" className="landing-pause" onClick={() => setPaused(!paused)}>
+        {paused ? 'Play animation' : 'Pause animation'}
+      </button>
     </div>
   )
 }

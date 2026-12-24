@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { easeOut, ms, reduced } from './motion.ts'
+import { easeSweep, ms, reduced } from './motion.ts'
 import './motion.css'
 
 type BrushProps = { mode?: 'paint' | 'wipe' | 'flick' | 'half' | 'still'; className?: string }
@@ -44,7 +44,7 @@ export function StrokeWipe({ children, first, replay, cover }: WipeProps) {
       if (root.querySelector('.kit-stage[aria-busy="true"]')) return
       observer.disconnect()
       if (reduced()) return cancel()
-      const timing = { duration: first ? ms.signature : ms.screen, easing: easeOut }
+      const timing = { duration: first ? ms.signature : ms.wipe, easing: easeSweep }
       animations.push(curtain.animate([
         { clipPath: 'polygon(0 -2%,100% -14%,100% 100%,0 100%)', opacity: 1 },
         { clipPath: 'polygon(0 114%,100% 102%,100% 100%,0 100%)', opacity: 1 },

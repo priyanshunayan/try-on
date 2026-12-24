@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { outfitLayers } from '../layers.ts'
-import { easeSettle, ms, reduced } from './motion.ts'
+import { easeSettle, easeSweep, ms, reduced } from './motion.ts'
 
 type Outfit = ReturnType<typeof outfitLayers>
 
@@ -16,14 +16,14 @@ export function useSwap(shown?: Outfit) {
     const added = [...node.querySelectorAll('img')].filter(img => !old.has(img.getAttribute('src')!))
     if (!added.length) return
     const drops = added.map(img => img.animate(
-      [{ transform: 'translateY(-14px)' }, { transform: 'none' }],
+      [{ transform: 'translateY(-20px)' }, { transform: 'none' }],
       { duration: ms.change, easing: easeSettle },
     ))
     const flick = node.querySelector('.sw-flick')!.animate([
       { clipPath: 'inset(0 100% 0 0)', opacity: 1 },
       { clipPath: 'inset(0)', opacity: 1 },
       { clipPath: 'inset(0 0 0 100%)', opacity: 0 },
-    ], ms.change)
+    ], { duration: ms.screen, easing: easeSweep })
     return () => {
       drops.forEach(drop => drop.cancel())
       flick.cancel()

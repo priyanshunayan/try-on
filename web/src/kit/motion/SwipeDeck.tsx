@@ -15,7 +15,7 @@ export function SwipeDeck({ children, index, onChange }: Props) {
   const drag = useRef<Drag | null>(null)
   const suppressClick = useRef(false)
   const [offset, setOffset] = useState(0)
-  const [duration, setDuration] = useState<number>(ms.screen)
+  const [duration, setDuration] = useState<number>(ms.move)
 
   useEffect(() => {
     function cancel() {
@@ -27,7 +27,7 @@ export function SwipeDeck({ children, index, onChange }: Props) {
     return () => document.removeEventListener('visibilitychange', cancel)
   }, [])
 
-  function go(to: number, time: number = ms.screen) {
+  function go(to: number, time: number = ms.move) {
     drag.current = null
     setOffset(0)
     setDuration(time)

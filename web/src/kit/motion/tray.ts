@@ -14,7 +14,7 @@ export function useTray(open: boolean, onClose: () => void) {
     dialog.showModal()
     const rise = reduced() ? undefined : dialog.animate(
       [{ transform: 'translateY(100%)' }, { transform: 'none' }],
-      { duration: ms.screen, easing: easeOut },
+      { duration: ms.move, easing: easeOut },
     )
     function resetDrag() {
       rise?.cancel()

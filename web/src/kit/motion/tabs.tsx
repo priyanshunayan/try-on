@@ -20,7 +20,7 @@ export function useTabSlide(path: string, tab: number) {
     previous.current = tab
     const slide = direction && !reduced() ? element.animate(
       [{ transform: `translateX(${direction * 22}px)` }, { transform: 'none' }],
-      { duration: ms.screen, easing: easeOut },
+      { duration: ms.move, easing: easeOut },
     ) : undefined
 
     // The saved offset may be below the fold until the closet has loaded.

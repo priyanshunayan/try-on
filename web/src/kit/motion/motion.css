@@ -1,15 +1,18 @@
 :root {
-  --motion-tap: 120ms;
-  --motion-change: 220ms;
-  --motion-screen: 320ms;
-  --motion-signature: 700ms;
-  --motion-hang: 25ms;
-  --motion-hop: 60ms;
-  --motion-sketch: 4.8s;
-  --motion-swing: 2.4s;
-  --motion-edge: 3s;
-  --motion-rail: 1.8s;
+  --motion-tap: 150ms;
+  --motion-move: 420ms;
+  --motion-change: 450ms;
+  --motion-screen: 700ms;
+  --motion-wipe: 1100ms;
+  --motion-signature: 1500ms;
+  --motion-hang: 60ms;
+  --motion-hop: 120ms;
+  --motion-sketch: 6.5s;
+  --motion-swing: 3s;
+  --motion-edge: 4.5s;
+  --motion-rail: 3s;
   --ease-out: cubic-bezier(.2,.8,.2,1);
+  --ease-sweep: cubic-bezier(.45,0,.25,1);
   --ease-settle: linear(0, .28 12%, .72 28%, .95 44%, 1.045 60%, 1.02 78%, 1);
 }
 
@@ -23,11 +26,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .sw-paint, .sw-half, .sw-writing {
-    animation: sw-paint var(--motion-change) var(--ease-out);
+    animation: sw-paint var(--motion-screen) var(--ease-sweep);
   }
   .kit-notice { animation: sw-message var(--motion-change) var(--ease-out); }
-  .sw-flick { animation: sw-flick var(--motion-change) var(--ease-out); }
-  .sw-wipe { animation: sw-flick var(--motion-screen) var(--ease-out); }
+  .sw-flick { animation: sw-flick var(--motion-screen) var(--ease-sweep); }
+  .sw-wipe { animation: sw-flick var(--motion-wipe) var(--ease-sweep); }
 }
 
 
@@ -79,7 +82,7 @@
 }
 .sw-arrows button:disabled { opacity: .45; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
-  .sw-slide { transition: transform var(--motion-screen) var(--ease-out), opacity var(--motion-change) var(--ease-out); }
+  .sw-slide { transition: transform var(--motion-move) var(--ease-out), opacity var(--motion-change) var(--ease-out); }
   /* The wipe already covers the change, so the next outfit is simply there behind it. */
   [data-wiping] .sw-slide { transition: none; }
 }
@@ -100,8 +103,8 @@
   border-radius: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .kit-tray:not([data-dragging]) { transition: transform var(--motion-change) var(--ease-out); }
-  .kit-frame { transition: transform var(--motion-screen) var(--ease-out); }
+  .kit-tray:not([data-dragging]) { transition: transform var(--motion-move) var(--ease-out); }
+  .kit-frame { transition: transform var(--motion-move) var(--ease-out); }
   body:has(.kit-tray[open]) .kit-stage .kit-frame { transform: translateY(-3%) scale(.95); }
 }
 @media (prefers-reduced-motion: reduce) {

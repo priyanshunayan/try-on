@@ -136,21 +136,50 @@
   }
 }
 
+.landing-art img {
+  visibility: hidden;
+}
+
+.landing-art .is-on {
+  visibility: visible;
+}
+
+/* Out of the way until someone reaches it with the keyboard. */
+.landing-pause {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.landing-pause:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .landing-art:not([data-ready="true"]) :is(svg, img:last-child) {
+  .landing-art:not([data-ready="true"]) svg {
     visibility: hidden;
   }
 
   .landing-art[data-ready="true"] svg {
-    animation: swish-brush 620ms 150ms ease-out both;
+    animation: swish-brush 1400ms 300ms cubic-bezier(.5, 0, .2, 1) both;
   }
 
-  .landing-art[data-ready="true"] img:first-of-type {
-    animation: swish-coat 420ms 310ms ease-in-out both;
+  /* The two outfits share one slanted edge, so the new one wipes the old one away. */
+  .landing-art .is-off {
+    animation: swish-off 1600ms cubic-bezier(.45, 0, .25, 1) both;
   }
 
-  .landing-art[data-ready="true"] img:last-child {
-    animation: swish-dress 420ms 310ms ease-in-out both;
+  .landing-art:has(.is-off) .is-on {
+    animation: swish-on 1600ms cubic-bezier(.45, 0, .25, 1) both;
   }
 }
 
@@ -159,7 +188,7 @@
     transition-property: none;
   }
 
-  .landing-art img:first-of-type {
+  .landing-pause {
     display: none;
   }
 }
@@ -169,12 +198,12 @@
   to { clip-path: inset(0); }
 }
 
-@keyframes swish-coat {
-  from { clip-path: polygon(0 0, 100% 0, 100% 130%, 0 100%); }
-  to { clip-path: polygon(0 0, 100% 0, 100% 0, 0 -30%); }
+@keyframes swish-off {
+  from { visibility: visible; clip-path: polygon(0 0, 100% -30%, 100% 100%, 0 100%); }
+  to { visibility: visible; clip-path: polygon(0 130%, 100% 100%, 100% 100%, 0 130%); }
 }
 
-@keyframes swish-dress {
-  from { clip-path: polygon(0 100%, 100% 130%, 100% 100%, 0 100%); }
-  to { clip-path: polygon(0 -30%, 100% 0, 100% 100%, 0 100%); }
+@keyframes swish-on {
+  from { clip-path: polygon(0 -30%, 100% -30%, 100% -30%, 0 0); }
+  to { clip-path: polygon(0 -30%, 100% -30%, 100% 100%, 0 130%); }
 }
