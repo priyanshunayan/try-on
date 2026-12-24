@@ -38,6 +38,8 @@ export type Item = ItemTags & {
   /** Reading the photo to fill in the tags. Until "ready", tags are placeholders. */
   reading: WorkStatus
   layer: Layer
+  /** Plain sentence to show when reading or the layer has failed. */
+  problem?: string
   createdAt: number
 }
 

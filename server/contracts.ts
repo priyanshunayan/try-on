@@ -19,6 +19,8 @@ export type SuggestInput = {
   /** Item-id sets not to repeat. */
   avoid?: string[][]
   count: number
+  /** Skip the model, for example when today's AI budget is used up. */
+  rulesOnly?: boolean
 }
 
 /** server/ai/index.ts */
