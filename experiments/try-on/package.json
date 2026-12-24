@@ -1,0 +1,16 @@
+{
+  "name": "swish-try-on-experiment",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plan": "node generate.mjs --plan",
+    "generate": "node --env-file=../../.env generate.mjs",
+    "layers": "node layers.mjs",
+    "check": "node check.mjs",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "sharp": "^0.35.6"
+  }
+}

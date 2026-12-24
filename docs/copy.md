@@ -1,0 +1,62 @@
+# Swish copy, final (after 3 rounds with Astra)
+
+## Landing page
+- **hero.headline:** You have more outfits than you think.
+- **hero.button:** Try it with my clothes
+- **hero.note:** Free. No sign-up needed.
+- **q1.title:** What should I wear today?
+- **q1.body:** Say where you're going. Swish suggests an outfit from the clothes you already have.
+- **q2.title:** What goes with this shirt?
+- **q2.body:** Tap the shirt in your closet to see outfits that include it.
+- **q3.title:** How would this look on me?
+- **q3.body:** Add a full-length photo of yourself to see outfits on you. Tap any item to change it.
+- **q3.note:** Swish can't tell you how clothes will fit.
+- **q4.title:** Should I buy this?
+- **q4.body:** Add a photo or screenshot. Swish checks your closet for clothes that go with it, and for anything similar.
+- **q4.example:** We'd skip it. You have 4 similar jackets in your closet.
+- **end.title:** What will you wear tomorrow?
+- **end.button:** Try it with my clothes
+## First visit
+- **photo.title:** Add a photo of yourself
+- **photo.body:** Face the camera. Make sure your whole body is in the photo.
+- **photo.buttons:** Choose a photo / Take a photo / Skip for now
+- **photo.note:** We store your photo to show you outfits. OpenAI uses it to create the previews.
+- **clothes.title:** Add clothes to your closet
+- **clothes.body:** Start with a few tops and bottoms. Use a separate photo for each one.
+- **clothes.tile:** Add more
+- **clothes.button:** Show me an outfit
+- **first.title:** Here's your first outfit
+- **first.body:** 5 items from your closet
+## Today
+- **today.title:** Wear this today
+- **today.occasion:** For work
+- **today.reason:** The cream jeans make the yellow jacket stand out.
+- **today.hint:** Tap an item to change it
+- **today.button:** Show another outfit
+- **nav:** Today / Closet / Should I buy this?
+## Change an item (a tray over Today; tapping a jacket changes the outfit straight away)
+- **change.title:** Change your jacket
+- **change.labels:** Suggested / No jacket
+- **change.button:** Done
+## Outfits with one item (opens when you tap an item in Closet)
+- **goes.title:** Outfits with your striped T-shirt
+- **goes.first:** Yellow jacket and cream jeans
+- **goes.count:** 1 of 3
+- **goes.button:** Wear this today
+## Closet
+- **closet.title:** Closet
+- **closet.button:** Add clothes
+- **closet.tabs:** Clothes / Saved outfits / Wishlist
+- **closet.status:** In the wash
+## Should I buy this
+- **buy.title:** Should I buy this?
+- **buy.box:** Add a photo or screenshot
+- **buy.boxnote:** Make sure the whole item is visible.
+- **buy.list:** Swish will show you: / Outfits that include it / Similar items in your closet / How it might look on you if you've added your photo
+- **yes.title:** We'd buy it
+- **yes.reasons:** Goes with 4 outfits from your closet / We found nothing similar in your closet
+- **yes.buttons:** Save to wishlist / Add to closet
+- **no.title:** We'd skip it
+- **no.reasons:** You have 2 similar jackets in your closet / We found just 1 new outfit with it
+- **no.buttons:** Check another item / Save to wishlist
+- **buy.note:** Swish can't tell you which size to buy or how it will fit.

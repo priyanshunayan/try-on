@@ -1,0 +1,45 @@
+// Interfaces between server modules, so each one can be built and tested alone.
+import type { Item, ItemTags, Occasion, Suggestion, Verdict } from '../shared/types.ts'
+
+export type SpendKind = 'read' | 'style' | 'base' | 'layer'
+export type OnSpend = (kind: SpendKind, usd: number) => void
+export type AiConfig = { apiKey: string; onSpend: OnSpend }
+
+/** A problem the person can fix. `message` is shown to them as is, so keep it plain. */
+export class UserFacingError extends Error {}
+
+/** What the stylist may know about an item. Never a photo of the person. */
+export type StylistItem = Pick<Item, 'id' | 'name' | 'category' | 'colours' | 'pattern' | 'formality' | 'warmth'>
+
+export type SuggestInput = {
+  items: StylistItem[]
+  occasion: Occasion
+  /** Every suggestion must contain this item. */
+  mustInclude?: string
+  /** Item-id sets not to repeat. */
+  avoid?: string[][]
+  count: number
+}
+
+/** server/ai/index.ts */
+export interface Stylist {
+  /** Reads a garment photo. Throws UserFacingError if there is no clear single item. */
+  readItem(image: Buffer): Promise<ItemTags>
+  /** Never throws because of AI: falls back to rules. Returns [] only if no outfit is possible. */
+  suggest(input: SuggestInput): Promise<Suggestion[]>
+  /** Rules only, so it is instant and explainable. */
+  judge(candidate: StylistItem, closet: StylistItem[]): Verdict
+}
+
+/** Opaque measurements layers.ts needs from the base step. Stored as JSON. */
+export type BaseMeta = Record<string, unknown>
+export type PreparedBase = { base: Buffer; reference: Buffer; defaults: { top: Buffer; bottom: Buffer; shoes: Buffer }; meta: BaseMeta }
+export type PreparedLayer = { layer: Buffer; clip?: Buffer }
+
+/** server/tryon/index.ts. All image buffers out are WebP, 1024x1536, except `reference` (PNG). */
+export interface TryOn {
+  /** Photo of a person -> clean standing photo. Throws UserFacingError for unusable photos. */
+  prepareBase(photo: Buffer): Promise<PreparedBase>
+  /** `reference` and `meta` come from prepareBase. */
+  prepareLayer(input: { reference: Buffer; meta: BaseMeta; garment: Buffer; item: Pick<Item, 'name' | 'category'> }): Promise<PreparedLayer>
+}

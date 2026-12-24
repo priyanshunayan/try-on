@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Swish try-on test</title>
+<style>
+@font-face{font-family:DM;src:url(dmsans.woff2);font-weight:100 900}
+@font-face{font-family:Bric;src:url(bricolage.woff2);font-weight:200 800}
+*{box-sizing:border-box}body{margin:0;background:#2356d6;color:#101224;font:16px/1.4 DM,sans-serif}
+main{max-width:460px;min-height:100dvh;margin:auto;display:flex;flex-direction:column;background:#fff}
+.stage{position:relative;aspect-ratio:2/3;overflow:hidden;background:#b9babd}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;opacity:0}
+.stage.ready img.show{opacity:1}
+.panel{padding:16px 0 24px}.row{padding:0 16px}nav{display:flex;gap:4px;padding:8px 12px;background:#2356d6}nav a{color:#fff;text-decoration:none;padding:8px 13px;border-radius:99px;font-weight:600;font-size:14px}nav a[aria-current]{background:#fff;color:#2356d6}h1{font:700 26px/1 Bric,sans-serif;letter-spacing:-.03em;margin:0 0 14px}
+h2{font-size:14px;font-weight:600;margin:0 0 6px}.items{display:flex;gap:10px;margin:0 0 14px;overflow-x:auto;padding:3px}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.item{width:76px;flex:none;padding:0;text-align:center;font-size:12px;line-height:1.2}
+.item span{display:grid;place-items:center;height:76px;border-radius:14px;overflow:hidden;background:#eef1fb;margin-bottom:5px;font-size:14px}
+.item img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.item[aria-pressed=true] span{box-shadow:0 0 0 3px #2356d6}
+.next{display:block;width:calc(100% - 32px);margin:4px 16px 0;padding:15px;border-radius:99px;background:#101224;color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #ffc629;outline-offset:2px}
+</style>
+<main><nav aria-label="Test person"></nav><div class="stage" role="img" aria-label="You, wearing the chosen outfit"></div>
+<div class="panel"><div class="row"><h1>Tap to change your outfit</h1><div id="rows"></div></div><button class="next">Show another outfit</button></div></main>
+<script type="module">
+const PEOPLE = { '': 'You', maya: 'Maya', ines: 'Ines', tom: 'Tom', kenji: 'Kenji' }
+const who = new URLSearchParams(location.search).get('person') ?? '', dir = who ? `people/${who}/` : ''
+document.querySelector('nav').innerHTML = Object.entries(PEOPLE).map(([id, name]) => `<a href="?person=${id}"${id === who ? ' aria-current="page"' : ''}>${name}</a>`).join('')
+const { base, items } = await (await fetch(dir + 'manifest.json')).json()
+const stage = document.querySelector('.stage'), rows = document.querySelector('#rows')
+const TITLES = { top: 'Shirt', bottom: 'Trousers', dress: 'Dress', jacket: 'Jacket', shoes: 'Shoes' }, ORDER = ['shoes', 'bottom', 'top', 'dress', 'jacket'], ROWS = ['top', 'bottom', 'dress', 'jacket', 'shoes']
+const layers = {}, pick = {}, OPTIONAL = { jacket: 'No jacket', dress: 'No dress' }
+const add = src => { const i = new Image(); i.src = dir + src; i.alt = ''; stage.append(i); return i }
+add(base).className = 'show'
+for (const slot of ORDER) for (const g of items.filter(i => i.slot === slot)) layers[g.id] = add(g.layer)
+const clips = items.filter(g => g.clip).map(g => Object.assign(new Image(), { src: dir + g.clip }))
+await Promise.all([...stage.children, ...clips].map(i => i.decode()))
+for (const slot of ROWS) {
+  const list = items.filter(i => i.slot === slot)
+  if (!list.length) continue
+  const options = OPTIONAL[slot] ? [...list, { id: '', name: OPTIONAL[slot] }] : list
+  const box = document.createElement('section')
+  box.innerHTML = `<h2>${TITLES[slot]}</h2><div class="items">${options.map(g => `<button class="item" data-slot="${slot}" data-id="${g.id}"><span>${g.photo ? `<img src="${g.photo}" alt="">` : g.id ? (g.slot === 'shoes' ? 'White' : 'Grey') : 'None'}</span>${g.name}</button>`).join('')}</div>`
+  rows.append(box); pick[slot] = OPTIONAL[slot] ? '' : list.at(list[0].id.startsWith('base-') ? 1 : 0)?.id ?? list[0].id
+}
+function draw() {
+  const clip = items.find(g => g.id === pick.jacket)?.clip
+  for (const g of items) {
+    layers[g.id].classList.toggle('show', pick[g.slot] === g.id && !(pick.dress && (g.slot === 'top' || g.slot === 'bottom')))
+    if (g.slot === 'top' || g.slot === 'dress') layers[g.id].style.mask = clip ? `url(${dir + clip}) 50% 45% / cover no-repeat` : ''
+  }
+  document.querySelectorAll('.item').forEach(b => b.setAttribute('aria-pressed', pick[b.dataset.slot] === b.dataset.id))
+}
+rows.onclick = e => { const b = e.target.closest('.item'); if (b) { pick[b.dataset.slot] = b.dataset.id; if ('dress' in pick && (b.dataset.slot === 'top' || b.dataset.slot === 'bottom')) pick.dress = ''; draw() } }
+const outfits = Object.keys(pick).reduce((all, s) => all.flatMap(o => [...document.querySelectorAll(`[data-slot=${s}]`)].map(b => ({ ...o, [s]: b.dataset.id }))), [{}])
+document.querySelector('.next').onclick = () => { const others = outfits.filter(o => Object.keys(o).some(k => o[k] !== pick[k])); Object.assign(pick, others[Math.floor(Math.random() * others.length)]); draw() }
+const q = new URLSearchParams(location.search); for (const k in pick) if (q.has(k)) pick[k] = q.get(k)
+draw()
+stage.classList.add('ready')
+</script></html>

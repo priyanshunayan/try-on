@@ -1,0 +1,21 @@
+[
+  {"id":"oxford","name":"Blue Oxford shirt","slot":"top","file":"oxford.jpg"},
+  {"id":"birch","name":"Cream twill shirt","slot":"top","file":"birch.jpg"},
+  {"id":"stripe","name":"Black striped shirt","slot":"top","file":"stripe.jpg"},
+  {"id":"jean","name":"Blue jeans","slot":"bottom","file":"jean.jpg"},
+  {"id":"olive","name":"Olive trousers","slot":"bottom","file":"olive.jpg"},
+  {"id":"chore","name":"Olive jacket","slot":"jacket","file":"chore.jpg"},
+  {"id":"slipon","name":"Navy slip-ons","slot":"shoes","file":"slipon.jpg","wear":"Replace only the shoes with the shoes in the second image, worn as a pair."},
+  {"id":"shorts","name":"Navy shorts","slot":"bottom","file":"shorts.jpg","wear":"Replace only the trousers with the shorts in the second image, ending above the knee, with bare legs below."},
+  {"id":"tiedye","name":"Patterned hoodie","slot":"top","file":"tiedye.jpg","wear":"Replace only the T-shirt with the hoodie in the second image, hood down."},
+  {"id":"rugby","name":"Rugby shirt","slot":"top","file":"rugby.jpg","wear":"Replace only the T-shirt with the rugby shirt in the second image, long sleeves down, worn untucked."},
+  {"id":"fleece","name":"Two-tone fleece","slot":"jacket","file":"fleece.jpg"},
+  {"id":"blazer","name":"Dark blazer","slot":"jacket","file":"blazer.jpg"},
+  {"id":"parka","name":"Long parka","slot":"jacket","file":"parka.jpg"},
+  {"id":"lilac","name":"Lilac cardigan","slot":"jacket","file":"lilac.jpg"},
+  {"id":"midi","name":"Patterned midi skirt","slot":"bottom","file":"midi.jpg"},
+  {"id":"burgundy","name":"Burgundy dress","slot":"dress","file":"burgundy.jpg"},
+  {"id":"navycoat","name":"Long navy coat","slot":"jacket","file":"navycoat.jpg"},
+  {"id":"tee","name":"Striped T-shirt","slot":"top","file":"tee.jpg"},
+  {"id":"denim","name":"Denim jacket","slot":"jacket","file":"denim.jpg"}
+]

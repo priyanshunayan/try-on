@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.vite/
+.DS_Store
+# user photos, database and model files
+data/
+# personal photos, renders and model files
+experiments/try-on/data/
