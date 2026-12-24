@@ -1,0 +1,171 @@
+import { describe, expect, it } from 'vitest'
+import { CATEGORIES, type Category } from '../../shared/types.ts'
+import type { StylistItem, SuggestInput } from '../contracts.ts'
+import { candidates, judge } from './rules.ts'
+
+function item(id: string, category: Category, tags: Partial<StylistItem> = {}): StylistItem {
+  return { id, name: 'Blue shirt', category, colours: ['blue'], pattern: 'plain', formality: 2, warmth: 3, ...tags }
+}
+
+const top = item('top', 'top')
+const bottom = item('bottom', 'bottom')
+const dress = item('dress', 'dress')
+const jacket = item('jacket', 'jacket')
+const bag = item('bag', 'bag')
+const shoes = item('shoes', 'shoes')
+
+function outfits(items: StylistItem[], input: Partial<SuggestInput> = {}) {
+  return candidates({ items, occasion: 'everyday', count: 12, ...input }).map(o => o.itemIds)
+}
+
+describe('outfit rules', () => {
+  it('needs a dress or both a top and a bottom', () => {
+    expect(outfits([])).toEqual([])
+    expect(outfits([top, bag, jacket, shoes])).toEqual([])
+    expect(outfits([bottom, jacket])).toEqual([])
+    expect(outfits([dress, item('second', 'dress')])).toEqual([['dress'], ['second']])
+  })
+
+  it('changes the base even when many accessories and jackets are available', () => {
+    const items = [top, bottom, dress, shoes, jacket, bag, item('boots', 'shoes'), item('coat', 'jacket')]
+    const ids = outfits(items)
+    expect(ids).toHaveLength(2)
+    expect(ids).toContainEqual(['dress', 'coat', 'boots', 'bag'])
+    expect(ids).toContainEqual(['top', 'bottom', 'coat', 'boots', 'bag'])
+    expect(outfits(items.reverse())).toEqual(ids)
+  })
+
+  it.each(CATEGORIES)('keeps a required %s even below the category cap', category => {
+    const required = item('last', category, { formality: 5, warmth: 5 })
+    const others = Array.from({ length: 20 }, (_, i) => item(String(i), category))
+    const sets = outfits([...others, top, bottom, dress, jacket, bag, shoes, required], { mustInclude: 'last' })
+    expect(sets.length).toBeGreaterThan(0)
+    for (const ids of sets) expect(ids).toContain('last')
+  })
+
+  it('respects unordered avoid sets and never substitutes for a missing required item', () => {
+    const items = [top, bottom, bag]
+    expect(outfits(items, { mustInclude: 'missing' })).toEqual([])
+    expect(outfits(items, { avoid: [['bag', 'bottom', 'top']] })).toEqual([['top', 'bottom']])
+    expect(outfits(items, { mustInclude: 'bag', avoid: [['bag', 'bottom', 'top']] }))
+      .toEqual([['top', 'bottom', 'bag']])
+  })
+
+  it('still finds an outfit when all the first choices are excluded', () => {
+    const items = Array.from({ length: 13 }, (_, i) => item('d' + i, 'dress'))
+    const avoid = [...outfits(items), ['d9', 'bag']]
+    expect(outfits(items, { avoid })).toHaveLength(1)
+  })
+
+  it('uses a fresh base before repeating one with different accessories', () => {
+    const items = [top, bottom, dress, bag, shoes]
+    expect(outfits(items, { avoid: [['top', 'bottom', 'shoes']] })).toEqual([['dress', 'shoes', 'bag']])
+  })
+
+  it('leaves out an optional third strong colour', () => {
+    const red = item('red', 'bottom', { colours: ['red'] })
+    const yellow = item('yellow', 'bag', { colours: ['yellow'] })
+    expect(outfits([top, red, yellow])).toEqual([['top', 'red']])
+  })
+
+  it('names clothes and agrees with singular and plural subjects', () => {
+    const yellow = item('j', 'jacket', { name: 'Yellow jacket', colours: ['yellow'] })
+    const jeans = item('b', 'bottom', { name: 'Cream jeans', colours: ['cream'] })
+    const shirt = item('s', 'top', { name: 'White shirt', colours: ['white'] })
+    const reason = (items: StylistItem[]) => candidates({
+      items, occasion: 'everyday', count: 1, mustInclude: yellow.id,
+    })[0]?.reason
+    expect(reason([top, jeans, yellow])).toBe('The cream jeans make the yellow jacket stand out.')
+    expect(reason([shirt, jeans, yellow])).toBe('The white shirt makes the yellow jacket stand out.')
+  })
+
+  it('prefers neutral colours, compatible patterns and similar warmth and formality', () => {
+    const bright = item('bright', 'bottom', { colours: ['red'] })
+    const striped = item('striped', 'top', { pattern: 'striped' })
+    const busy = item('busy', 'bottom', { pattern: 'checked' })
+    const cold = item('cold', 'bottom', { warmth: 5 })
+    const formal = item('formal', 'bottom', { formality: 5 })
+    const plain = item('white', 'bottom', { colours: ['white'] })
+    expect(outfits([striped, bright, busy, cold, formal, plain])[0]).toEqual(['striped', 'white'])
+  })
+
+  it('ranks the same closet differently for work and the weekend', () => {
+    const items = [item('casual', 'dress', { formality: 1 }), item('formal', 'dress', { formality: 4 })]
+    expect(outfits(items, { occasion: 'work' })[0]).toEqual(['formal'])
+    expect(outfits(items, { occasion: 'weekend' })[0]).toEqual(['casual'])
+  })
+
+  it('builds suggestions and a verdict for 300 items in under 200 ms', () => {
+    const items = Array.from({ length: 300 }, (_, i) => item(String(i), CATEGORIES[i % 6]!))
+    const start = performance.now()
+    const sets = outfits(items)
+    const verdict = judge(bag, items)
+    const elapsed = performance.now() - start
+    expect(sets).toHaveLength(12)
+    expect(verdict.outfits).toHaveLength(12)
+    expect(verdict.outfits.every(o => o.itemIds.includes('bag'))).toBe(true)
+    expect(elapsed).toBeLessThan(200)
+  })
+})
+
+describe('buy verdict', () => {
+  it('rejects a formal patterned jacket with gym clothes', () => {
+    const formal = item('blazer', 'jacket', { formality: 5, colours: ['burgundy'], pattern: 'patterned' })
+    const gym = ['a', 'b', 'c'].map(id => item(id, 'top', { formality: 1, warmth: 1 }))
+    gym.push(item('shorts', 'bottom', { formality: 1, warmth: 1 }))
+    expect(judge(formal, gym)).toEqual({ buy: false, outfits: [], similarIds: [] })
+  })
+
+  it('counts compatible shirts and jeans with a navy jacket at its closest occasion', () => {
+    const navy = item('navy', 'jacket', { formality: 4, colours: ['navy'] })
+    const shirts = ['cream', 'white', 'grey'].map(colour =>
+      item(colour, 'top', { name: colour + ' shirt', colours: [colour], formality: 3, warmth: 2 }))
+    const jeans = item('jeans', 'bottom', { name: 'Dark jeans', colours: ['denim'] })
+    const verdict = judge(navy, [...shirts, jeans])
+    expect(verdict.buy).toBe(true)
+    expect(verdict.outfits).toHaveLength(3)
+    expect(verdict.outfits.every(o => o.occasion === 'work')).toBe(true)
+  })
+
+  it('rejects several small clashes even when each pair is within the limit', () => {
+    const red = item('red', 'top', { colours: ['red'] })
+    const green = item('green', 'bottom', { colours: ['green'], warmth: 4 })
+    expect(judge(jacket, [red, green]).outfits).toEqual([])
+  })
+
+  it('needs something already owned, even for a dress', () => {
+    expect(judge(dress, [])).toEqual({ buy: false, outfits: [], similarIds: [] })
+    expect(judge(dress, [shoes]).outfits).toHaveLength(1)
+  })
+
+  it('counts jackets separately but never extra shoes or bags', () => {
+    const closet = [bottom, shoes, item('boots', 'shoes'), bag, item('purse', 'bag'), jacket]
+    const verdict = judge(top, closet)
+    expect(verdict.outfits).toHaveLength(2)
+    expect(verdict.buy).toBe(false)
+    const withCoat = judge(top, [...closet, item('coat', 'jacket')])
+    expect(withCoat.outfits).toHaveLength(3)
+    expect(withCoat.outfits.every(o => o.itemIds.includes('top'))).toBe(true)
+    expect(withCoat.buy).toBe(true)
+  })
+
+  it('checks category, colour family and pattern before applying the two-item threshold', () => {
+    const closet = [bottom, item('b2', 'bottom'), item('b3', 'bottom'),
+      item('striped', 'top', { pattern: 'striped' }), item('red', 'top', { colours: ['red'] }),
+      item('navy', 'top', { colours: ['navy'] })]
+    expect(judge(top, closet)).toMatchObject({ buy: true, similarIds: ['navy'] })
+    expect(judge(top, [...closet, item('sky', 'top', { colours: ['light blue'] })]))
+      .toMatchObject({ buy: false, similarIds: ['navy', 'sky'] })
+  })
+})
+
+it('accepts a winter coat over lighter clothes, and tells a silk blouse from a white T-shirt', () => {
+  const closet = [
+    item('blouse', 'top', { colours: ['cream'], formality: 4, warmth: 2 }),
+    item('shirt', 'top', { colours: ['light blue'], formality: 3, warmth: 2 }),
+    item('trousers', 'bottom', { colours: ['navy'], formality: 4 }),
+    item('jeans', 'bottom', { colours: ['denim'] }),
+  ]
+  expect(judge(item('coat', 'jacket', { colours: ['grey'], formality: 4, warmth: 5 }), closet).buy).toBe(true)
+  expect(judge(item('tee', 'top', { colours: ['white'], formality: 1, warmth: 1 }), closet).similarIds).toEqual([])
+})
