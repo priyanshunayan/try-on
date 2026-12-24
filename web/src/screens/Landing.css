@@ -1,0 +1,274 @@
+.landing {
+  --gutter: min(6.15vw, 40px);
+  overflow: clip;
+}
+
+.landing a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.landing a:focus-visible {
+  outline-color: var(--paper);
+}
+
+.landing a.landing-start {
+  position: relative;
+  flex: none;
+  width: min(100% - 2 * var(--gutter), 360px);
+  min-height: 62px;
+  padding: 10px 44px;
+  border-radius: 40px;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: min(5vw, 19px);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.landing .landing-start:hover {
+  text-decoration: underline;
+}
+
+.landing-start svg {
+  position: absolute;
+  right: min(5vw, 24px);
+}
+
+.landing section {
+  overflow: clip;
+  font-size: 18px;
+  line-height: 1.42;
+}
+
+.landing section > div {
+  padding: 64px var(--gutter) 0;
+}
+
+.landing :is(h2, h3) {
+  font-size: min(13.85vw, 64px);
+  line-height: .98;
+  letter-spacing: -.05em;
+}
+
+.landing section p {
+  margin-top: 16px;
+}
+
+.landing section img {
+  height: auto;
+  width: 100%;
+  max-width: none;
+}
+
+/* These backgrounds match the paper at the edges of each illustration. */
+.landing-wear { background: #fdeac6; }
+.landing-shirt { background: #d4dffd; }
+.landing-mirror { background: #1b43c5; color: var(--paper); }
+.landing-shop { background: #febd22; }
+.landing-same { background: var(--paper); }
+
+.landing .landing-wear img,
+.landing .landing-shop img {
+  width: 120.5%;
+  margin: 24px 0 0 -3.6%;
+}
+
+.landing .landing-shop img {
+  margin-left: -7.7%;
+}
+
+.landing-shirt {
+  padding-bottom: 36px;
+}
+
+.landing-shirt img,
+.landing-same img {
+  margin-top: 20px;
+}
+
+.landing-mirror p + p {
+  font-size: .83em;
+}
+
+.landing .landing-mirror img {
+  width: min(100%, 450px);
+  margin: 16px auto 0;
+}
+
+.landing .landing-same > div {
+  padding-block: 4px 56px;
+}
+
+.landing-same h3 {
+  font-size: min(11.8vw, 56px);
+}
+
+.landing .landing-same p {
+  margin-top: 10px;
+}
+
+.landing-end,
+.landing footer {
+  text-align: center;
+  background: #1a43c1;
+  color: var(--paper);
+}
+
+.landing-end h2 {
+  padding: 64px var(--gutter) 32px;
+  font-size: min(12.8vw, 62px);
+}
+
+.landing .landing-end img {
+  width: min(144%, 960px);
+  margin: 22px 0 0 max(-22%, 50% - 480px);
+}
+
+.landing footer {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .landing {
+    --gutter: max(4.3vw, 50% - 740px);
+  }
+
+  .landing section {
+    font-size: clamp(17px, 1.53vw, 24px);
+  }
+
+  .landing section > div {
+    padding: 0;
+  }
+
+  .landing h2 {
+    font-size: min(7.22vw, 116px);
+  }
+
+  .landing section p {
+    max-width: 32ch;
+    margin-top: min(1.95vw, 32px);
+  }
+
+  .landing :is(.landing-wear, .landing-mirror, .landing-shop, .landing-same) {
+    display: grid;
+    align-items: center;
+    padding-inline: var(--gutter);
+    grid-template-columns: 33.3% 1fr;
+  }
+
+  .landing-wear {
+    min-height: min(54vw, 870px);
+  }
+
+  .landing-wear h2 {
+    max-width: 6ch;
+  }
+
+  .landing .landing-wear img,
+  .landing .landing-shop img {
+    align-self: end;
+    width: 100%;
+    margin: 0;
+  }
+
+  .landing-shirt {
+    padding: min(6.67vw, 80px) max(4.3vw, 50% - 564px) 0;
+  }
+
+  .landing-shirt > div {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+  }
+
+  .landing-shirt h2 {
+    font-size: min(6.67vw, 84px);
+    max-width: 9ch;
+  }
+
+  .landing .landing-shirt p {
+    max-width: 24ch;
+    margin: 0 0 10px;
+  }
+
+  .landing-shirt img {
+    margin: 0;
+  }
+
+  .landing .landing-mirror {
+    grid-template-columns: 48.6% 1fr;
+    gap: 7.4%;
+  }
+
+  .landing .landing-mirror img {
+    grid-area: 1 / 1;
+    width: 100%;
+    margin: 0;
+  }
+
+  .landing .landing-shop {
+    grid-template-columns: 35.5% 1fr;
+    min-height: min(50vw, 810px);
+  }
+
+  .landing-shop h2 {
+    font-size: min(6.94vw, 112px);
+  }
+
+  .landing .landing-shop p {
+    max-width: min(27vw, 400px);
+  }
+
+  .landing .landing-shop img {
+    transform: scaleX(-1);
+  }
+
+  .landing .landing-same {
+    grid-template-columns: 62.5% 1fr;
+    gap: 4.25%;
+    padding-block: min(2.5vw, 40px);
+  }
+
+  .landing .landing-same > div,
+  .landing-same img {
+    padding: 0;
+    margin: 0;
+  }
+
+  .landing-same h3 {
+    font-size: min(5.55vw, 90px);
+  }
+
+  .landing .landing-same p {
+    margin-top: min(1.4vw, 22px);
+  }
+
+  .landing :is(.landing-mirror, .landing-shop, .landing-same) > div {
+    padding-bottom: min(5vw, 80px);
+  }
+
+  .landing-end h2 {
+    padding: min(6.67vw, 76px) 0 min(3vw, 40px);
+    font-size: min(6.39vw, 84px);
+  }
+
+  .landing .landing-end p {
+    max-width: none;
+    margin-top: 16px;
+    font-size: 18px;
+  }
+
+  .landing .landing-end img {
+    margin: min(2vw, 24px) auto 0;
+    width: min(100%, 1260px);
+    aspect-ratio: 100 / 54;
+    object-fit: cover;
+  }
+}
