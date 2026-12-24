@@ -1,6 +1,7 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 import type { Item } from '../../../shared/types.ts'
+import { BrushStroke, Hanger, PaintedEdge, WriteIn } from './motion/index.ts'
 import { itemStatus } from './layers.ts'
 
 type ButtonProps = ComponentProps<'button'> & { variant?: 'primary' | 'secondary' | 'blue' | 'plain' }
@@ -19,9 +20,16 @@ type TileProps = {
 
 export function ItemTile({ item, label, selected, onClick, className = '' }: TileProps) {
   const status = itemStatus(item)
+  const reading = item.reading === 'working' || item.reading === 'waiting'
+  const [startedReading] = useState(reading)
+  const preparing = item.layer.status === 'working' || item.layer.status === 'waiting'
   const content = <>
+    {reading && <Hanger />}
     <img src={item.photoUrl} alt="" />
-    <span>{label ?? item.name}</span>
+    {startedReading && item.reading === 'ready'
+      ? <WriteIn>{label ?? item.name}</WriteIn>
+      : <span>{label ?? item.name}</span>}
+    {preparing && <PaintedEdge />}
     {status && <small>{status}</small>}
     {item.inWash && <small>In the wash</small>}
   </>
@@ -67,7 +75,7 @@ export function PhotoPicker({ onPick, multiple, disabled, label = 'Choose a phot
 export function Notice({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
   if (!children) return null
   return <div className="kit-notice" role="alert">
-    <span>{children}</span>
+    <span><BrushStroke mode="half" />{children}</span>
     {onRetry && <Button variant="plain" onClick={onRetry}>Try again</Button>}
   </div>
 }

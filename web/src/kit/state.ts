@@ -44,7 +44,11 @@ function message(error: unknown) {
   return error instanceof ApiProblem ? error.message : 'Something went wrong. Try again.'
 }
 
-export async function refresh() {
+export function refresh() {
+  return reconcile(null)
+}
+
+async function reconcile(problem: string | null) {
   const ticket = ++version
   reading = true
   if (!confirmed && !snapshot.loading) publish(null, true)
@@ -52,7 +56,7 @@ export async function refresh() {
     const next = await getState()
     if (ticket !== version || pending.length) return
     confirmed = next
-    publish()
+    publish(problem)
   } catch (error) {
     if (ticket === version && !pending.length) publish(message(error))
   } finally {
@@ -76,9 +80,9 @@ function update<T>(change: Change, request: () => Promise<T>): Promise<T> {
     },
     error => {
       pending.shift()
-      version++
-      reading = false
-      publish(message(error))
+      const problem = message(error)
+      publish(problem)
+      if (!pending.length) void reconcile(problem)
     },
   )
   return result

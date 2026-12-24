@@ -98,17 +98,6 @@ async function upload<T>(path: string, photo: File, list?: 'closet' | 'checking'
 export const getState = () => json<State>('/api/state')
 export const createLink = () => json<{ url: string }>('/api/link', { method: 'POST' })
 
-// These are document navigations. Only the confirmation form should redeem a link.
-export const openLinkUrl = (token: string) => '/open/' + encodeURIComponent(token)
-export function submitLink(token: string) {
-  const form = document.createElement('form')
-  form.method = 'post'
-  form.action = openLinkUrl(token)
-  document.body.append(form)
-  form.submit()
-  form.remove()
-}
-
 export const uploadPhoto = (photo: File) => upload<BodyPhoto>('/api/photo', photo)
 export const addItem = (photo: File, list: 'closet' | 'checking' = 'closet') => upload<Item>('/api/items', photo, list)
 

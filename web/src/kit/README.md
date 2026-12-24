@@ -3,7 +3,7 @@
 Import from `../kit/index.ts` in a screen. The entry point loads `kit.css`.
 
 ```tsx
-import { api, ApiProblem, Shell, Stage, useSwish, type Item } from '../kit/index.ts'
+import { api, ApiProblem, Stage, useSwish, type Item } from '../kit/index.ts'
 ```
 
 ## Live state
@@ -14,7 +14,7 @@ const { state, loading, problem, refresh, update } = useSwish()
 
 All screens share one store. Render the initial loading or error state while `state` is null. Background reads keep the previous data visible. `problem` is a plain string or null. The store refreshes on focus and polls every two seconds while visible and work is pending.
 
-For an upload or another direct API write, call `await refresh()` afterwards. For optimistic edits, pass a **pure, immutable** change and a request function. The store replays changes in order, rolls back a failed change, and refreshes after success. The promise returns the request result or rejects on failure. Handle the rejection in your event handler.
+For an upload or another direct API write, call `await refresh()` afterwards. For optimistic edits, pass a **pure, immutable** change and a request function. The store replays changes in order, rolls back a failed change, and refreshes after the last request succeeds or fails. The promise returns the request result or rejects on failure. Handle the rejection in your event handler.
 
 ```ts
 await update(
@@ -26,8 +26,8 @@ await update(
 ## Components
 
 ```tsx
-<Shell><main>{content}</main></Shell>
-<Stage photo={state.photo} items={state.items} worn={outfit.itemIds} />
+<main>{content}</main>
+<Stage photo={state.photo} items={state.items} worn={outfit.itemIds} preload={choiceIds} />
 <FirstOutfitSweep><Stage photo={state.photo} items={state.items} worn={ids} /></FirstOutfitSweep>
 <Tray open={open} title="Change your jacket" onClose={() => setOpen(false)}>{choices}</Tray>
 <Button variant="secondary" onClick={another}>Show another outfit</Button>
@@ -37,22 +37,20 @@ await update(
 <EmptyState title="Add clothes to your closet"><Button onClick={add}>Add clothes</Button></EmptyState>
 ```
 
-- Shell centers a column up to 480 px wide. Pass `nav={false}` for a full screen without the bottom bar.
-- Pass the full items list to Stage for preloading. `worn` is an array of IDs. A null or unfinished photo gives a flat arrangement. Use `className` to adjust the panel height. FirstOutfitSweep runs once per page load and skips motion when requested.
+- Screens return their own `<main>`. App provides one persistent Shell (480 px maximum) for Today, Closet, item outfits and Buy. Shell handles tab slides, the marker and scroll restoration. Start and privacy have `nav={false}`. Landing is standalone. See [motion](motion/README.md) for screen effects.
+- Pass the items list to Stage. `worn` and optional `preload` are arrays of IDs. Pass the choices about to be offered, in priority order. Stage keeps worn images first, choices next and recently shown images last, up to 24. Without a base it shows flat photos. A replacement keeps the previous base until the new one is ready. Use `className` to adjust the panel height. FirstOutfitSweep runs once per page load and skips motion when requested.
 - Tray is controlled. Close it by setting `open` to false. Button defaults to `type="button"` and supports `primary` (ink), `secondary` (mist), `blue` and `plain`.
 - ItemTile accepts a `label` override. Omit `onClick` for a static tile. PhotoPicker always passes a nonempty File array. Omit `multiple` for one photo, use `label` for custom button text, and pass a secondary button as children for “Skip for now”.
 
 ## API
 
-`api` manages the session and retries a 401 once. Uploads accept a File. Private links use browser navigation. Only submit a link in response to deliberate confirmation.
+`api` manages the session and retries a 401 once. Uploads accept a File. The server handles opening and confirming private links.
 
 ```tsx
 if (error instanceof ApiProblem) setProblem(error.message)
 await api.startSession() // optional, automatic on first request
 const state = await api.getState()
 const { url } = await api.createLink()
-<a href={api.openLinkUrl(token)}>Open my closet</a>
-<Button onClick={() => api.submitLink(token)}>Open my closet</Button>
 const photo = await api.uploadPhoto(file)
 const added = await api.addItem(file, 'checking') // defaults to 'closet'
 const edited = await api.updateItem(id, { name, category, inWash, list })

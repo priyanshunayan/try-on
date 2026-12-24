@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import type { BodyPhoto, Category, Item, WorkStatus } from '../../../shared/types.ts'
 import { itemStatus, outfitLayers } from './layers.ts'
+import { layerBudget } from './useDecoded.ts'
 
 const photo: BodyPhoto = {
   id: '1', status: 'ready', baseUrl: 'base',
@@ -44,9 +45,35 @@ it('uses defaults for an unfinished dress and ignores a failed jacket mask', () 
 })
 
 it('shows only worn photos while there is no usable base', () => {
-  for (const base of [null, { ...photo, status: 'waiting' as const }]) {
+  for (const base of [null, { ...photo, status: 'waiting' as const, baseUrl: undefined }]) {
     const { layers, tiles } = outfitLayers(base, items, ['dress', 'bottom', 'shoes'])
     expect(layers).toEqual([])
     expect(tiles.map(tile => tile.category)).toEqual(['dress', 'shoes'])
   }
+})
+
+it.each(['waiting', 'working', 'failed'] as const)('keeps the previous base and defaults while a replacement is %s', status => {
+  expect(outfitLayers({ ...photo, status }, items, ['jacket']).layers)
+    .toEqual(outfitLayers(photo, items, ['jacket']).layers)
+})
+
+it('reserves space for worn layers and upcoming choices before the most recent images', () => {
+  const closet = Array.from({ length: 100 }, (_, i) => ({
+    ...item('top'), id: String(i), layer: { status: 'ready' as const, url: 'shirt' + i },
+  }))
+  const outfit = outfitLayers(photo, closet, ['99'])
+  const recent = Array.from({ length: 25 }, (_, i) => 'recent' + i)
+  expect([...layerBudget(outfit, closet, ['2', '99'], recent)]).toEqual([
+    'base', 'plain shoes', 'plain bottom', 'shirt99', 'shirt2', ...recent.slice(0, 19),
+  ])
+  expect(layerBudget(outfit, closet, closet.map(item => item.id), []).size).toBe(24)
+  expect(layerBudget(outfit, closet, [], []).size).toBe(4)
+})
+
+it('counts jacket masks and caps decoding even for an oversized flat outfit', () => {
+  const onPerson = outfitLayers(photo, items, ['top'])
+  expect([...layerBudget(onPerson, items, ['jacket'], [])].slice(-2)).toEqual(['jacket', 'mask'])
+  const bags = Array.from({ length: 30 }, (_, i) => ({ ...item('bag'), id: String(i), photoUrl: 'bag' + i }))
+  const flat = outfitLayers(null, bags, bags.map(bag => bag.id))
+  expect(layerBudget(flat, bags, [], []).size).toBe(24)
 })

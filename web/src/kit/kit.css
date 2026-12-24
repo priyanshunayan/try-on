@@ -23,6 +23,7 @@
   padding: 8px clamp(8px, 4vw, 20px) calc(12px + env(safe-area-inset-bottom));
 }
 .kit-nav a {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 50px;
@@ -55,7 +56,6 @@
 .kit-blue { background: var(--blue); color: var(--paper); min-height: 46px; font-size: 15px; }
 .kit-plain { background: transparent; color: inherit; min-height: 44px; font-size: 15px; padding: 8px; }
 .kit-button:disabled { cursor: default; opacity: .5; }
-.kit-button:not(:disabled):active, .kit-nav a:active { transform: scale(.98); }
 :is(.kit-button, .kit-item, .kit-nav a):focus-visible,
 :is(.kit-shell, .kit-tray) :focus-visible {
   outline: 3px solid var(--blue);
@@ -203,23 +203,21 @@ body:has(.kit-tray[open]) { overflow: hidden; }
 .kit-extras img { width: 64px; }
 .kit-photo .kit-button { font-size: 13px; padding: 4px; min-height: 44px; width: 100%; }
 .kit-stage > .kit-notice { position: absolute; inset: auto 12px 12px; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .kit-tray[open] { animation: kit-rise .2s ease-out; }
-  .kit-sweep { position: relative; isolation: isolate; overflow: hidden; background: var(--blue); }
-  .kit-sweep::after {
-    content: '';
-    position: absolute;
-    inset: -30% -40%;
-    background: url('./sweep.svg') top / 100% 72px no-repeat,
-      linear-gradient(transparent 71px, var(--blue) 71px);
-    pointer-events: none;
-    animation: kit-reveal .9s cubic-bezier(.6,0,.22,1) forwards;
-  }
-  .kit-sweep:has(.kit-stage[aria-busy="true"])::after { animation-play-state: paused; }
+.kit-stage > .sw-flick {
+  position: absolute;
+  z-index: -1;
+  width: 98%;
+  height: 9%;
+  color: var(--cream);
+  transform: rotate(-12deg);
+  animation: none;
 }
-@keyframes kit-rise { from { transform: translateY(18px); } }
-@keyframes kit-reveal {
-  from { transform: translateY(calc(-8% - 72px)) rotate(-15deg); }
-  to { transform: translateY(110%) rotate(-15deg); }
+.kit-item { position: relative; }
+.kit-item .sw-hanger {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 21px);
+  background: var(--paper);
+  border-radius: 50%;
 }
+.kit-notice .sw-half { width: 76px; height: 10px; color: var(--blue); margin-bottom: 4px; }

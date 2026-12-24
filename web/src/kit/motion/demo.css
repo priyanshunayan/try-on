@@ -1,0 +1,32 @@
+.demo { --pad: clamp(16px, 5vw, 22px); padding-bottom: 32px; }
+.demo-heading { padding: 28px var(--pad) 0; background: var(--blue); color: white; }
+.demo-heading h1 { font-size: clamp(38px, 10vw, 52px); letter-spacing: -.055em; }
+.demo-heading svg { width: 45%; height: 21px; color: var(--cream); }
+.demo-example { padding: 20px var(--pad); }
+.demo-example + .demo-example { border-top: 2px solid var(--mist); }
+.demo-example:first-of-type { background: var(--blue); color: white; }
+.demo-example header, .demo-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.demo-example header { margin-bottom: 10px; }
+.demo-example h2 { font-size: clamp(24px, 6.6vw, 30px); }
+.demo-example h3 { font-size: 34px; }
+.demo-example > div, .demo-answer { display: grid; gap: 16px; }
+.demo-example > div { grid-template-columns: minmax(0, 1fr); }
+.demo-example header button { text-decoration: underline; text-underline-offset: 4px; }
+.demo-stage { position: relative; margin-inline: calc(-1 * var(--pad)); }
+.demo-heart { position: absolute; right: var(--pad); top: 0; background: var(--paper); color: var(--ink); }
+.demo-heart[aria-pressed=true] { color: var(--blue); }
+.demo-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.demo-actions button { position: relative; flex: 1; padding-inline: 8px; }
+.demo .sw-window { border-radius: 22px; grid-template-columns: 68%; }
+.demo .sw-slide[inert] p { opacity: 0; }
+.demo-prepare { --wipe-ground: var(--mist); }
+.demo .sw-slide { padding-inline: 5px; }
+.demo .sw-slide p { font-weight: 700; margin-top: 10px; }
+.demo .sw-slide .kit-stage { border-radius: 22px; height: 310px; padding: 6px; }
+.demo .sw-slide .kit-frame { width: min(94%, 66cqh); }
+.demo-prepare { height: 320px; background: var(--mist); border-radius: 22px; overflow: clip; }
+.demo-prepare .kit-stage { height: 320px; }
+.demo-check { display: grid; align-items: center; grid-template-columns: 1fr 2fr; gap: 16px; }
+.demo-answer { justify-items: start; }
+.demo-paint { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; color: var(--blue); }
+.demo-paint svg { height: 34px; }
