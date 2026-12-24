@@ -1,8 +1,9 @@
 # Swish copy, final (after 3 rounds with Astra)
 
 ## Landing page
-- **hero.headline:** You have more outfits than you think.
-- **hero.button:** Try it with my clothes
+- **hero.headline:** Let’s find you something to wear.
+- **hero.line:** Your personal stylist, here to make you look good.
+- **hero.button:** Style me
 - **hero.note:** Free. No sign-up needed.
 - **q1.title:** What should I wear today?
 - **q1.body:** Say where you're going. Swish suggests an outfit from the clothes you already have.
@@ -15,7 +16,7 @@
 - **q4.body:** Add a photo or screenshot. Swish checks your closet for clothes that go with it, and for anything similar.
 - **q4.example:** We'd skip it. You have 4 similar jackets in your closet.
 - **end.title:** What will you wear tomorrow?
-- **end.button:** Try it with my clothes
+- **end.button:** Style me
 ## First visit
 - **photo.title:** Add a photo of yourself
 - **photo.body:** Face the camera. Make sure your whole body is in the photo.

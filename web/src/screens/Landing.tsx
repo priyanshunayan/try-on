@@ -26,7 +26,7 @@ function Start() {
   return (
     <>
       <a href="/start/photo" className="landing-start">
-        Try it with my clothes
+        Style me
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12h14m-6-6 6 6-6 6" />
@@ -49,10 +49,13 @@ function Hero() {
         </svg>
         Swish
       </div>
-      <h1><span>You have</span> more outfits <span>than you think.</span></h1>
-      <HeroArt />
-      <Start />
+      <div className="landing-words">
+        <h1>Let’s find you <span>something <span>to wear.</span></span></h1>
+        <p>Your personal stylist, here <br />to make you look good.</p>
+        <Start />
+      </div>
       {hasCloset() && <a className="landing-closet" href="/today">Open my closet</a>}
+      <HeroArt />
       <a className="landing-more" href="#wear">
         See how it works
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"

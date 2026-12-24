@@ -48,8 +48,8 @@ async function journey(browser: Browser, origin: string) {
   }
 
   await page.goto(origin)
-  await heading(/You have more outfits than you think/)
-  await page.getByRole('link', { name: 'Try it with my clothes' }).first().click()
+  await heading(/find you something to wear/)
+  await page.getByRole('link', { name: 'Style me' }).first().click()
   await upload('Choose a photo')
   await upload('Choose photos', 6)
   await page.getByText('Your photo is ready.').waitFor()

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './hero.css'
 
-const outfits = ['coat', 'dress', 'knit', 'yellow', 'suit']
+const outfits = ['dress', 'coat', 'knit', 'yellow', 'suit']
 const HOLD = 2600
 const CHANGE = 1600
 

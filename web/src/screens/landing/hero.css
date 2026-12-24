@@ -35,16 +35,28 @@
   height: 1.15em;
 }
 
+.landing-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: min(36px, 3.6svh);
+}
+
 .landing-hero h1 {
-  margin: auto 0 0;
-  padding: 18px 0 12px;
-  font-size: min(14.1vw, 7.6svh, 55px);
-  line-height: .94;
+  font-size: min(11vw, 6.4svh, 64px);
+  line-height: 1.03;
   letter-spacing: -.05em;
 }
 
-.landing-hero h1 span {
+.landing-hero h1 > span {
   display: block;
+}
+
+.landing-words p {
+  margin-top: min(20px, 2svh);
+  font-size: min(4.7vw, 2.5svh, 24px);
+  line-height: 1.35;
 }
 
 .landing-art {
@@ -82,12 +94,12 @@
   background: var(--ink);
 }
 
-.landing-hero .landing-start {
-  margin-top: 14px;
+.landing-words .landing-start {
+  margin-top: min(28px, 2.8svh);
 }
 
-.landing-hero p {
-  margin: 10px 0 auto;
+.landing-start + p {
+  margin-top: 10px;
   font-size: 14px;
   font-weight: 550;
 }
@@ -120,43 +132,78 @@
   outline-offset: -5px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (orientation: landscape) {
   .landing-hero {
-    padding: 14px 0 0;
+    --edge: max(7.5vw, 50vw - 700px);
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / 48fr 52fr;
+    padding: 0;
+    text-align: left;
   }
 
   .landing-brand {
+    margin: min(36px, 4.5svh) 0 0 var(--edge);
     font-size: 36px;
   }
 
-  .landing-hero h1 {
-    padding: 22px 0 8px;
-    font-size: min(9vw, 9.35svh, 84px);
-    font-weight: 720;
-    line-height: .95;
+  .landing-words {
+    grid-area: 2 / 1;
+    align-self: center;
+    align-items: start;
+    margin: 0 0 4svh var(--edge);
+    width: max-content;
   }
 
-  .landing-hero h1 span:first-child {
-    display: inline;
+  .landing-hero h1 {
+    font-size: min(7.4vw, 14.5svh, 124px);
+    line-height: .96;
+  }
+
+  .landing-hero h1 span {
+    display: block;
+  }
+
+  .landing-words p {
+    margin-top: min(28px, 3.4svh);
+    font-size: clamp(18px, min(1.8vw, 3svh), 28px);
+  }
+
+  .landing-words .landing-start {
+    width: clamp(260px, 21vw, 320px);
+    margin-top: min(36px, 4svh);
+  }
+
+  .landing-start + p {
+    width: clamp(260px, 21vw, 320px);
+    margin-top: 12px;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  .landing-art {
+    grid-area: 1 / 2 / 3;
+    align-self: center;
+    height: min(76%, 860px);
+    max-height: none;
+    margin: 4svh 0 0;
   }
 
   .landing-art svg {
-    aspect-ratio: 1.29;
-    top: 16%;
+    top: 11%;
+    height: 83%;
+    aspect-ratio: 1.02;
   }
 
-  .landing-hero .landing-start {
-    margin-top: 18px;
-  }
-
-  .landing-hero p {
-    font-size: 16px;
+  .landing a.landing-more {
+    grid-area: 3 / 1 / auto / 3;
+    margin: 0;
   }
 
   .landing-closet {
     position: absolute;
+    z-index: 1;
     right: 4vw;
-    top: 14px;
+    top: min(36px, 4.5svh);
   }
 }
 
