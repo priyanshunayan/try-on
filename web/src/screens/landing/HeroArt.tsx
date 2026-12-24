@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Breeze } from '../../kit/motion/index.ts'
 import './hero.css'
 
 const outfits = ['dress', 'coat', 'knit', 'yellow', 'suit']
@@ -7,6 +8,27 @@ const CHANGE = 1600
 
 function still() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+type OutfitProps = {
+  name: string
+  first: boolean
+  state: string
+  paused: boolean
+  place: (image: HTMLImageElement | null) => void
+  onLoad: () => void
+}
+
+function Outfit({ name, first, state, paused, place, onLoad }: OutfitProps) {
+  const image = useRef<HTMLImageElement>(null)
+  useEffect(() => place(image.current))
+  return (
+    <div className={'landing-outfit ' + state}>
+      <img ref={image} src={first ? `/img/${name}.webp` : undefined} width="614" height="1052" alt=""
+        onLoad={first ? onLoad : undefined} />
+      <Breeze image={image} active={!!state && !paused} />
+    </div>
+  )
 }
 
 export function HeroArt() {
@@ -57,9 +79,8 @@ export function HeroArt() {
         </g>
       </svg>
       {outfits.map((outfit, i) => (
-        <img key={outfit} ref={image => { images.current[i] = image }} src={i ? undefined : `/img/${outfit}.webp`}
-          className={i === on ? 'is-on' : i === off ? 'is-off' : ''} width="614" height="1052" alt=""
-          onLoad={i ? undefined : () => setReady(true)} />
+        <Outfit key={outfit} name={outfit} first={i === 0} state={i === on ? 'is-on' : i === off ? 'is-off' : ''}
+          paused={paused} place={image => { images.current[i] = image }} onLoad={() => setReady(true)} />
       ))}
       <button type="button" className="landing-pause" onClick={() => setPaused(!paused)}>
         {paused ? 'Play animation' : 'Pause animation'}

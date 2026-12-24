@@ -14,7 +14,7 @@
 - **q3.note:** Swish can't tell you how clothes will fit.
 - **q4.title:** Should I buy this?
 - **q4.body:** Add a photo or screenshot. Swish checks your closet for clothes that go with it, and for anything similar.
-- **q4.example:** We'd skip it. You have 4 similar jackets in your closet.
+- **q4.example:** We'd skip this jacket. Nothing in your closet goes with it.
 - **end.title:** What will you wear tomorrow?
 - **end.button:** Style me
 ## First visit

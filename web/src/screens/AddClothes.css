@@ -142,5 +142,5 @@
   }
   .start-grid .kit-item, .start-grid .kit-primary { font-size: 15px; }
   .start-grid .kit-picker:only-child .kit-primary { min-height: 48dvh; font-size: 21px; }
-  .start-clothes footer { position: static; margin-top: 32px; padding: 0 6px 8px; }
+  .start-clothes footer { position: static; margin-top: 32px; padding: 0 6px 8px 0; }
 }

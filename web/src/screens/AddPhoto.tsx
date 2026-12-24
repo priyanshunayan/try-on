@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, Button, Notice, PhotoPicker, useSwish } from '../kit/index.ts'
-import { StrokeWipe } from '../kit/motion/index.ts'
+import { Breeze, StrokeWipe } from '../kit/motion/index.ts'
 import { errorMessage, markStarted, useVisit } from './start/visit.tsx'
 import './AddPhoto.css'
 
@@ -12,6 +12,7 @@ export function AddPhoto() {
   const { close, go, query, navigate } = useVisit(sending)
   const next = '/start/clothes' + query
   const screen = useRef<HTMLElement>(null)
+  const example = useRef<HTMLImageElement>(null)
 
   useEffect(() => () => {
     if (selection) URL.revokeObjectURL(selection.url)
@@ -47,7 +48,7 @@ export function AddPhoto() {
     <div className="start-frame">
       {selection
         ? <StrokeWipe replay={selection.url}><img src={selection.url} alt="Your photo" /></StrokeWipe>
-        : <img src="/img/coat.webp" alt="" />}
+        : <><img ref={example} src="/img/coat.webp" alt="" /><Breeze image={example} /></>}
     </div>
     <section className="start-sheet">
       <p>Face the camera. Make sure your whole body is in the photo.</p>

@@ -229,3 +229,14 @@
   }
   .buy-note { font-size: 15px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .buy-example img {
+    transform-origin: 50% 0;
+    animation: buy-sway 3.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes buy-sway {
+  from { transform: rotate(-1.6deg); }
+  to { transform: rotate(1.6deg); }
+}

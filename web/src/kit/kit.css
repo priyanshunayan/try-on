@@ -232,7 +232,8 @@ body:has(.kit-tray[open]) { overflow: hidden; }
     clip-path: none;
     overflow-x: clip;
   }
-  .kit-with-nav {
+  /* Two classes: the build turns the list above into :is(), which would otherwise win. */
+  .kit-shell.kit-with-nav {
     --screen-height: calc(100dvh - var(--nav-height));
     padding: var(--nav-height) 0 0;
   }

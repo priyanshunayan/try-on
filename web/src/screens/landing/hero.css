@@ -68,13 +68,18 @@
   margin: auto 0;
 }
 
-.landing-art img,
+.landing-outfit,
+.landing-outfit img,
 .landing-art svg {
   position: absolute;
   inset: 0;
   width: auto;
   height: 100%;
   margin-inline: auto;
+}
+
+.landing-outfit {
+  width: 100%;
 }
 
 .landing-art svg {
@@ -207,7 +212,7 @@
   }
 }
 
-.landing-art img {
+.landing-outfit {
   visibility: hidden;
 }
 

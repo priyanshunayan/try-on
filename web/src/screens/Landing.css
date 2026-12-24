@@ -30,11 +30,18 @@
   text-decoration: none;
 }
 
-.landing .landing-start:hover {
-  text-decoration: underline;
+.landing-start svg {
+  transition: transform 350ms cubic-bezier(.2, .8, .3, 1);
+}
+
+@media (hover: hover) {
+  .landing-start:hover svg {
+    transform: translateX(6px);
+  }
 }
 
 .landing section {
+  position: relative;
   overflow: clip;
   font-size: 18px;
   line-height: 1.42;

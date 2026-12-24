@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Breeze } from '../kit/motion/index.ts'
 import { HeroArt } from './landing/HeroArt.tsx'
 import './Landing.css'
 
@@ -10,15 +11,16 @@ function hasCloset() {
   }
 }
 
-type ArtProps = { name: string; show: boolean; width: number; height: number }
+type ArtProps = { name: string; show: boolean; width: number; height: number; tall?: boolean }
 
 // Phones and upright tablets get a tall drawing that fills the screen under the words.
-function Art({ name, show, width, height }: ArtProps) {
+function Art({ name, show, width, height, tall = true }: ArtProps) {
+  const image = useRef<HTMLImageElement>(null)
   return (
-    <picture>
-      <source media="(max-width: 767px), (orientation: portrait)" srcSet={show ? `/img/${name}-tall.webp` : undefined} width="900" height="1350" />
-      <img src={show ? `/img/${name}.webp` : undefined} width={width} height={height} loading="lazy" alt="" />
-    </picture>
+    <><picture>
+      {tall && <source media="(max-width: 767px), (orientation: portrait)" srcSet={show ? `/img/${name}-tall.webp` : undefined} width="900" height="1350" />}
+      <img ref={image} src={show ? `/img/${name}.webp` : undefined} width={width} height={height} loading="lazy" alt="" />
+    </picture><Breeze image={image} /></>
   )
 }
 
@@ -101,7 +103,7 @@ export function Landing() {
           <p>Add a full-length photo of yourself to see outfits on you. Tap any item to change it.</p>
           <p>Swish can't tell you how clothes will fit.</p>
         </div>
-        <img src={browsing ? '/img/mirror.webp' : undefined} width="864" height="1296" loading="lazy" alt="" />
+        <Art name="mirror" show={browsing} width={864} height={1296} tall={false} />
       </section>
       <section className="landing-shop">
         <div>
@@ -113,7 +115,7 @@ export function Landing() {
       <section className="landing-same">
         <div>
           <h2>We'd skip this jacket.</h2>
-          <p>You already have 4 similar ones in your closet.</p>
+          <p>Nothing in your closet goes with it.</p>
         </div>
         <Art name="same" show={browsing} width={1200} height={800} />
       </section>
