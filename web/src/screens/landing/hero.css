@@ -6,7 +6,7 @@
   align-items: center;
   height: 100svh;
   min-height: min-content;
-  padding: min(24px, 3svh) 0 18px;
+  padding: min(24px, 3svh) 0 0;
   text-align: center;
   background: var(--blue);
   color: var(--paper);
@@ -96,9 +96,33 @@
   font-size: 15px;
 }
 
+/* The next section shows at the bottom of the first screen, so it's clear there is more. */
+.landing a.landing-more {
+  flex: none;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 14px;
+  border-radius: 30px 30px 0 0;
+  background: #fdeac6;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.landing .landing-more:hover {
+  text-decoration: underline;
+}
+
+.landing .landing-more:focus-visible {
+  outline-color: var(--blue);
+  outline-offset: -5px;
+}
+
 @media (min-width: 768px) {
   .landing-hero {
-    padding: 14px 0 17px;
+    padding: 14px 0 0;
   }
 
   .landing-brand {
@@ -165,6 +189,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+
+  .landing-more svg {
+    animation: swish-nudge 2.4s ease-in-out infinite;
+  }
+
   .landing-art:not([data-ready="true"]) svg {
     visibility: hidden;
   }
@@ -206,4 +238,9 @@
 @keyframes swish-on {
   from { clip-path: polygon(0 -30%, 100% -30%, 100% -30%, 0 0); }
   to { clip-path: polygon(0 -30%, 100% -30%, 100% 100%, 0 130%); }
+}
+
+@keyframes swish-nudge {
+  0%, 45%, 100% { transform: translateY(-2px); }
+  70% { transform: translateY(5px); }
 }

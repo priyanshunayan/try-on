@@ -53,6 +53,13 @@ function Hero() {
       <HeroArt />
       <Start />
       {hasCloset() && <a className="landing-closet" href="/today">Open my closet</a>}
+      <a className="landing-more" href="#wear">
+        See how it works
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 5v14m-6-6 6 6 6-6" />
+        </svg>
+      </a>
     </header>
   )
 }
@@ -71,7 +78,7 @@ export function Landing() {
   return (
     <main className="landing">
       <Hero />
-      <section className="landing-wear">
+      <section className="landing-wear" id="wear">
         <div>
           <h2>What should I wear today?</h2>
           <p>Say where you're going. Swish suggests an outfit from the clothes you already have.</p>
