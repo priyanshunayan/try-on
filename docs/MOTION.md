@@ -26,8 +26,7 @@ The brushstroke is Swish's signature. It paints things in, points at what change
 | Switching tabs | The bar's marker is a small brushstroke that repaints itself under the new tab. The screen slides a little in the direction of the tab. Scroll positions are kept |
 | Tray | Rises from the bottom and can be dragged down to close; on phones the photo scales down from the top to keep the outfit visible |
 | Saving | The heart fills like a dab of paint, with one small ring |
-| Reading an item | A hanger swings gently above the photo; the name writes itself in when known |
-| Getting an item ready | A line of paint slowly goes round the tile's edge while work is under way. It never shows a percentage or pretends to know how long is left |
+| Reading an item, getting it ready or checking it in a shop | A soft band of steam passes slowly down the photo, as if it's being pressed. Nothing sits on top of the photo. The name writes itself in when known. It never shows a percentage |
 | Preparing the standing photo | An outline figure is sketched by one continuous brush line, then coloured in, looping slowly. When ready, the real photo is painted over it |
 | Checking an item to buy | Closet items flick past beside the new one like clothes on a rail, then slow down and stop on the ones that go with it |
 | We'd buy it | The headline lands like a stamp with a settle, a broad stroke is painted behind it, then the matching items hop in one after another, 120 ms apart |

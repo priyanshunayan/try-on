@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useLocation } from 'wouter'
 import { Button, type Category, type Item } from '../../kit/index.ts'
 import { itemStatus } from '../../kit/layers.ts'
-import { HangIn, Hanger, PaintedEdge } from '../../kit/motion/index.ts'
+import { HangIn, Photo } from '../../kit/motion/index.ts'
 import { reduced } from '../../kit/motion/motion.ts'
 import './Rails.css'
 
@@ -138,9 +138,7 @@ function Garment({ item, hanging, index }: { item: Item; hanging: boolean; index
                 <path fill="currentColor" d="M0 37Q2 28 35 2Q40 -2 45 2Q78 28 80 37L76 43Q72 33 42 7H38Q8 33 4 43Z" />
               </svg>}
           </>}
-          <img src={item.photoUrl} alt="" draggable="false" loading="lazy" />
-          {item.reading !== 'ready' && item.reading !== 'failed' && <Hanger />}
-          {status && !failed && <PaintedEdge />}
+          <Photo src={item.photoUrl} alt="" draggable="false" loading="lazy" busy={!!status && !failed} />
         </span>
       </span>
     </HangIn>

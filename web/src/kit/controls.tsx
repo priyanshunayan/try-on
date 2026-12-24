@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 import type { Item } from '../../../shared/types.ts'
-import { BrushStroke, Hanger, PaintedEdge, WriteIn } from './motion/index.ts'
+import { BrushStroke, Photo, WriteIn } from './motion/index.ts'
 import { itemStatus } from './layers.ts'
 
 type ButtonProps = ComponentProps<'button'> & { variant?: 'primary' | 'secondary' | 'blue' | 'plain' }
@@ -24,12 +24,10 @@ export function ItemTile({ item, label, selected, onClick, className = '' }: Til
   const [startedReading] = useState(reading)
   const preparing = item.layer.status === 'working' || item.layer.status === 'waiting'
   const content = <>
-    {reading && <Hanger />}
-    <img src={item.photoUrl} alt="" />
+    <Photo src={item.photoUrl} alt="" busy={reading || preparing} />
     {startedReading && item.reading === 'ready'
       ? <WriteIn>{label ?? item.name}</WriteIn>
       : <span>{label ?? item.name}</span>}
-    {preparing && <PaintedEdge />}
     {status && <small>{status}</small>}
     {item.inWash && <small>In the wash</small>}
   </>

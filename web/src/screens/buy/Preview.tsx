@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ItemTile, Stage, type Item, type State, type Verdict } from '../../kit/index.ts'
-import { Hanger, Rail, SwipeDeck } from '../../kit/motion/index.ts'
+import { Photo, Rail, SwipeDeck } from '../../kit/motion/index.ts'
 
 type Props = {
   state: State
@@ -28,8 +28,7 @@ export function Preview({ state, closet, item, src, verdict, stopped }: Props) {
   }
   return <div className="buy-check">
     <div className="buy-candidate">
-      {!stopped && !verdict && <Hanger />}
-      <img src={src} alt={item?.name ?? 'Your item'} />
+      <Photo src={src} alt={item?.name ?? 'Your item'} busy={!stopped && !verdict} />
     </div>
     {!stopped && closet.length > 0 &&
       <Rail items={closet.slice(0, 6).map(i => <ItemTile key={i.id} item={i} />)} />}

@@ -95,7 +95,6 @@
 }
 .buy-candidate:has(+ .sw-rail) { width: 46%; flex: none; }
 .buy-candidate > img { width: 100%; aspect-ratio: 3/4; object-fit: contain; border-radius: 16px; }
-.buy-candidate .sw-hanger { position: absolute; bottom: 100%; left: calc(50% - 21px); color: var(--ink); }
 .buy-check .sw-track > div { padding-right: 6px; }
 .buy-stage { background-color: transparent; height: clamp(220px, 36dvh, 480px); }
 .buy > :is(.buy-stage, .sw-deck) { margin-top: auto; }

@@ -6,7 +6,7 @@ import type { BodyPhoto, Category, Item } from '../../../shared/types.ts'
 import { ApiProblem, retryItem } from './api.ts'
 import { Button, Notice } from './controls.tsx'
 import { itemStatus, outfitLayers } from './layers.ts'
-import { BrushStroke, StrokeWipe } from './motion/index.ts'
+import { BrushStroke, Photo, StrokeWipe } from './motion/index.ts'
 import { useSwap } from './motion/useSwap.ts'
 import { refresh } from './state.ts'
 import { useDecoded } from './useDecoded.ts'
@@ -42,7 +42,7 @@ export function PhotoTile({ item, onPerson, onFlatItem }: { item: Item; onPerson
 
   const status = itemStatus(item, onPerson)
   return <div className="kit-photo" data-category={item.category} data-cutout={item.cutOut} data-status={!!status}>
-    <img src={item.photoUrl} alt={item.name} loading="lazy" />
+    <Photo src={item.photoUrl} alt={item.name} loading="lazy" busy={!!status && !failed} />
     {onFlatItem && <button type="button" className="kit-flat-item" aria-label={`Change ${item.name}`}
       onClick={() => onFlatItem(item.category)} />}
     <span>{status}</span>

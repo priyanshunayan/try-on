@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'wouter'
-import { PaintedEdge } from '../../kit/motion/index.ts'
+import { Photo } from '../../kit/motion/index.ts'
 import { Button, ItemTile, Tray, type Item, type Category, type Occasion } from '../../kit/index.ts'
 import { switchBase } from './outfit.ts'
 
@@ -37,8 +37,7 @@ export function Items({ owned, items, worn, occasion, category, open, choices, c
     if (!item) return null
     return <button key={slot} type="button" className="kit-item" aria-label={labels[slot]} title={item.name}
       data-cutout={item.cutOut} aria-haspopup="dialog" onClick={() => open(slot)}>
-      <img src={item.photoUrl} alt="" />
-      {item.tidying && <PaintedEdge />}
+      <Photo src={item.photoUrl} alt="" busy={item.tidying} />
     </button>
   })
 

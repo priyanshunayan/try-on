@@ -1,7 +1,7 @@
 export { BrushStroke, StrokeWipe } from './BrushStroke.tsx'
 export { SwipeDeck } from './SwipeDeck.tsx'
 export { TabMarker } from './tabs.tsx'
-export { SketchFigure, Hanger, WriteIn, PaintedEdge, Rail } from './progress.tsx'
+export { SketchFigure, Hanger, WriteIn, Photo, Rail } from './progress.tsx'
 export { Stamp, SwingAway, HopIn, HangIn, HeartDab } from './accents.tsx'
 export { flyTo } from './flyTo.ts'
 export { Breeze } from './Breeze.tsx'

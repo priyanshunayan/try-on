@@ -22,7 +22,6 @@
 .item-title .kit-item { flex: 0 0 37%; padding: 0; background: transparent; }
 .item-title .kit-item img { margin: 0; }
 .item-title .kit-item small { margin-top: 4px; color: var(--paper); }
-.item-title .sw-edge { color: var(--paper); }
 .item-sheet {
   flex: 1;
   display: flex;
@@ -96,7 +95,6 @@
   .item-title h1 { font-size: clamp(38px, 3.5vw, 54px); }
   .item-title .kit-item { flex-basis: 25%; }
   .item-title .kit-item small { color: var(--muted); }
-  .item-title .sw-edge { color: var(--blue); }
   .item-sheet { flex: none; padding: 26px 0 0; border-radius: 0; gap: 28px; }
   .item-carousel { display: contents; }
   .item-sheet h2 { font: 550 clamp(21px, 1.6vw, 26px)/1.3 var(--body); letter-spacing: 0; }

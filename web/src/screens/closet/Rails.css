@@ -104,7 +104,6 @@
   background: white;
 }
 .closet-print img { width: 100%; height: calc(var(--height) - 10px); object-fit: contain; border-radius: 8px; }
-.closet-display .sw-hanger { position: absolute; top: -12px; left: calc(50% - 21px); background: white; border-radius: 12px; }
 .closet-hook { position: absolute; width: 24px; top: -26px; left: calc(50% - 12px); }
 .closet-shoulders { position: absolute; width: 32%; left: 34%; min-height: 24px; top: -7px; }
 .closet-clips {

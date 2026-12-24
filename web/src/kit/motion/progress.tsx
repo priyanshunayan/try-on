@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { StrokeWipe } from './BrushStroke.tsx'
 
 // React detaches callback refs on unmount. Removing the animation when
@@ -28,11 +28,9 @@ export function Hanger() {
   </svg>
 }
 
-export function PaintedEdge() {
-  return <svg ref={watch} aria-hidden="true" className="sw-edge" width="100%" height="100%">
-    <rect x="2" y="2" rx="16" pathLength="100" strokeDasharray="32 68"
-      fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-  </svg>
+/** A picture of clothes. While we work on it, a band of steam passes down it as if it's being pressed. */
+export function Photo({ busy, ...props }: Omit<ComponentProps<'img'>, 'ref' | 'className'> & { busy?: boolean }) {
+  return <img {...props} ref={busy ? watch : undefined} className={busy ? 'sw-steam' : undefined} />
 }
 
 export function WriteIn({ children }: { children: string }) {

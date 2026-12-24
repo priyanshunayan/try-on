@@ -213,13 +213,6 @@ body:has(.kit-tray[open]) { overflow: hidden; }
   animation: none;
 }
 .kit-item { position: relative; }
-.kit-item .sw-hanger {
-  position: absolute;
-  top: 2px;
-  left: calc(50% - 21px);
-  background: var(--paper);
-  border-radius: 50%;
-}
 .kit-notice .sw-half { width: 76px; height: 10px; color: var(--blue); margin-bottom: 4px; }
 
 @media (min-width: 900px) and (orientation: landscape) {
