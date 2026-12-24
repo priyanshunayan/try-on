@@ -31,5 +31,5 @@ The brushstroke is Swish's signature. It paints things in, points at what change
 | We'd buy it | The headline lands like a stamp with a settle, a broad stroke is painted behind it, then the matching items hop in one after another, 120 ms apart |
 | We'd skip it | Calm, never a telling-off: the item swings back on its hanger to one side and the similar items slide in next to it |
 | Added to closet or wishlist | The item's picture shrinks and flies to its tab, and the tab's stroke repaints |
-| Closet opens | Tiles hang in from the top row with a tiny swing, 60 ms apart, first eight only, once per visit |
+| Closet opens | Clothes settle onto their rods, 60 ms apart, first eight only, once per visit. Hangers lean as you slide the rail or press an item and swing gently back to rest. Shelves stay still |
 | Something went wrong | No shaking. The stroke stops halfway and the message appears |
