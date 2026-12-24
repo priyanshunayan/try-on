@@ -30,7 +30,7 @@ export function categoryChange(item: Item, category: Category) {
 
 export function similarReason(category: Category, count: number) {
   if (!count) return 'We found nothing similar in your closet'
-  if (category === 'shoes' || category === 'bottom') {
+  if (category === 'shoes' || (category === 'bottom' && count === 1)) {
     return `You have ${count} similar ${count === 1 ? 'pair' : 'pairs'} of ${labels[category].toLowerCase()} in your closet`
   }
   const plural = category === 'dress' ? 'dresses' : category + 's'

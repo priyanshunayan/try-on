@@ -49,7 +49,7 @@
   padding: 64px var(--gutter) 0;
 }
 
-.landing :is(h2, h3) {
+.landing h2 {
   font-size: min(13.85vw, 64px);
   line-height: .98;
   letter-spacing: -.05em;
@@ -57,6 +57,14 @@
 
 .landing section p {
   margin-top: 16px;
+}
+
+.landing picture {
+  display: contents;
+}
+
+.landing source {
+  display: none;
 }
 
 .landing section img {
@@ -69,25 +77,18 @@
 .landing-wear { background: #fdeac6; }
 .landing-shirt { background: #d4dffd; }
 .landing-mirror { background: #1b43c5; color: var(--paper); }
-.landing-shop { background: #febd22; }
-.landing-same { background: var(--paper); }
+.landing-shop, .landing-same { background: #febd22; }
 
-.landing .landing-wear img,
-.landing .landing-shop img {
-  width: 120.5%;
-  margin: 24px 0 0 -3.6%;
-}
 
-.landing .landing-shop img {
-  margin-left: -7.7%;
+.landing :is(.landing-wear, .landing-shop, .landing-same) img {
+  margin-top: 20px;
 }
 
 .landing-shirt {
   padding-bottom: 36px;
 }
 
-.landing-shirt img,
-.landing-same img {
+.landing-shirt img {
   margin-top: 20px;
 }
 
@@ -98,18 +99,6 @@
 .landing .landing-mirror img {
   width: min(100%, 450px);
   margin: 16px auto 0;
-}
-
-.landing .landing-same > div {
-  padding-block: 4px 56px;
-}
-
-.landing-same h3 {
-  font-size: min(11.8vw, 56px);
-}
-
-.landing .landing-same p {
-  margin-top: 10px;
 }
 
 .landing-end,
@@ -125,8 +114,7 @@
 }
 
 .landing .landing-end img {
-  width: min(144%, 960px);
-  margin: 22px 0 0 max(-22%, 50% - 480px);
+  margin-top: 16px;
 }
 
 .landing footer {
@@ -134,7 +122,7 @@
   font-size: 14px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (orientation: landscape) {
   .landing {
     --gutter: max(4.3vw, 50% - 740px);
   }
@@ -171,8 +159,7 @@
     max-width: 6ch;
   }
 
-  .landing .landing-wear img,
-  .landing .landing-shop img {
+  .landing :is(.landing-wear, .landing-shop, .landing-same) img {
     align-self: end;
     width: 100%;
     margin: 0;
@@ -213,41 +200,21 @@
     margin: 0;
   }
 
-  .landing .landing-shop {
+  .landing :is(.landing-shop, .landing-same) {
     grid-template-columns: 35.5% 1fr;
     min-height: min(50vw, 810px);
   }
 
-  .landing-shop h2 {
+  .landing :is(.landing-shop, .landing-same) h2 {
     font-size: min(6.94vw, 112px);
   }
 
-  .landing .landing-shop p {
+  .landing :is(.landing-shop, .landing-same) p {
     max-width: min(27vw, 400px);
   }
 
   .landing .landing-shop img {
     transform: scaleX(-1);
-  }
-
-  .landing .landing-same {
-    grid-template-columns: 62.5% 1fr;
-    gap: 4.25%;
-    padding-block: min(2.5vw, 40px);
-  }
-
-  .landing .landing-same > div,
-  .landing-same img {
-    padding: 0;
-    margin: 0;
-  }
-
-  .landing-same h3 {
-    font-size: min(5.55vw, 90px);
-  }
-
-  .landing .landing-same p {
-    margin-top: min(1.4vw, 22px);
   }
 
   .landing :is(.landing-mirror, .landing-shop, .landing-same) > div {
@@ -315,24 +282,8 @@
     object-position: bottom;
   }
 
-  .landing-shirt img {
-    object-position: center;
-  }
-
-  .landing .landing-wear img {
-    width: 100%;
-    max-height: 100vw;
-    margin: auto 0 0;
-    object-fit: cover;
-    object-position: 18% bottom;
-  }
-
-  .landing .landing-same {
-    justify-content: center;
-  }
-
-  .landing .landing-same img {
-    flex: 0 1 auto;
+  .landing-shirt {
+    padding-bottom: 20px;
   }
 
   .landing-end h2 {
@@ -340,7 +291,7 @@
   }
 }
 
-@media (min-height: 560px) and (min-width: 768px) {
+@media (min-height: 560px) and (min-width: 768px) and (orientation: landscape) {
   .landing section > div {
     padding-top: 0;
   }
@@ -360,16 +311,11 @@
     max-height: 96svh;
   }
 
-  .landing .landing-same img {
-    align-self: center;
-    max-height: 80svh;
-  }
-
   .landing-shirt {
     padding-block: clamp(28px, 6svh, 80px) 24px;
   }
 
-  .landing :is(.landing-wear, .landing-shop) h2 {
+  .landing :is(.landing-wear, .landing-shop, .landing-same) h2 {
     font-size: min(7.22vw, 116px, 15svh);
   }
 

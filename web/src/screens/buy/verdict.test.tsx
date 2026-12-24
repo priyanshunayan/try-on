@@ -61,7 +61,7 @@ it('counts individual clothes and pairs correctly', () => {
   expect(similarReason('jacket', 1)).toBe('You have 1 similar jacket in your closet')
   expect(similarReason('dress', 2)).toContain('2 similar dresses')
   expect(similarReason('shoes', 1)).toContain('1 similar pair of shoes')
-  expect(similarReason('bottom', 2)).toContain('2 similar pairs of bottoms')
+  expect(similarReason('bottom', 2)).toContain('2 similar bottoms')
 })
 
 it('removes the wrong category from the name when correcting it', () => {

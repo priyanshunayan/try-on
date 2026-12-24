@@ -124,7 +124,8 @@
 .buy-yes, .buy-no { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .buy-yes > :first-child { text-align: center; margin: -12px 0 -4px; }
 .buy-no h1 { font-size: clamp(36px, 11vw, 44px); }
-.buy-no .buy-reason p::before {
+/* New outfits are good news even when the answer is no. */
+.buy-no .buy-reason:not(.buy-good) p::before {
   width: 16px;
   height: 16px;
   border: 0;

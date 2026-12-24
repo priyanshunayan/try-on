@@ -14,7 +14,7 @@ export function Reasons({ item, closet, verdict, small }: Props) {
   const { matches, similar } = comparisons(closet, verdict)
   const { buy } = verdict
   const title = <h1>{buy ? "We'd buy it" : "We'd skip it"}</h1>
-  const outfits = <div className="buy-reason">
+  const outfits = <div className={verdict.outfits.length > 1 ? 'buy-reason buy-good' : 'buy-reason'}>
     <p>{outfitReason(verdict)}</p>
     {matches.length > 0 && <Rail items={[]} matches={
       <div className="buy-row">

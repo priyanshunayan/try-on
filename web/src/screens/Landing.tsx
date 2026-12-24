@@ -10,6 +10,18 @@ function hasCloset() {
   }
 }
 
+type ArtProps = { name: string; show: boolean; width: number; height: number }
+
+// Phones and upright tablets get a tall drawing that fills the screen under the words.
+function Art({ name, show, width, height }: ArtProps) {
+  return (
+    <picture>
+      <source media="(max-width: 767px), (orientation: portrait)" srcSet={show ? `/img/${name}-tall.webp` : undefined} width="900" height="1350" />
+      <img src={show ? `/img/${name}.webp` : undefined} width={width} height={height} loading="lazy" alt="" />
+    </picture>
+  )
+}
+
 function Start() {
   return (
     <>
@@ -64,14 +76,14 @@ export function Landing() {
           <h2>What should I wear today?</h2>
           <p>Say where you're going. Swish suggests an outfit from the clothes you already have.</p>
         </div>
-        <img src={browsing ? '/img/wear.webp' : undefined} width="1200" height="800" loading="lazy" alt="" />
+        <Art name="wear" show={browsing} width={1200} height={800} />
       </section>
       <section className="landing-shirt">
         <div>
           <h2>What goes with this shirt?</h2>
           <p>Tap the shirt in your closet to see outfits that include it.</p>
         </div>
-        <img src={browsing ? '/img/shirt.webp' : undefined} width="1440" height="960" loading="lazy" alt="" />
+        <Art name="shirt" show={browsing} width={1440} height={960} />
       </section>
       <section className="landing-mirror">
         <div>
@@ -86,19 +98,19 @@ export function Landing() {
           <h2>Should I buy this?</h2>
           <p>Add a photo or screenshot. Swish checks your closet for clothes that go with it, and for anything similar.</p>
         </div>
-        <img src={browsing ? '/img/shop.webp' : undefined} width="1200" height="800" loading="lazy" alt="" />
+        <Art name="shop" show={browsing} width={1200} height={800} />
       </section>
       <section className="landing-same">
-        <img src={browsing ? '/img/same.webp' : undefined} width="960" height="640" loading="lazy" alt="" />
         <div>
-          <h3>We'd skip it.</h3>
-          <p>You have 4 similar jackets in your closet.</p>
+          <h2>We'd skip this jacket.</h2>
+          <p>You already have 4 similar ones in your closet.</p>
         </div>
+        <Art name="same" show={browsing} width={1200} height={800} />
       </section>
       <section className="landing-end">
         <h2>What will you wear tomorrow?</h2>
         <Start />
-        <img src={browsing ? '/img/street.webp' : undefined} width="1536" height="1024" loading="lazy" alt="" />
+        <Art name="street" show={browsing} width={1536} height={1024} />
       </section>
       <footer><a href="/privacy">Privacy</a></footer>
     </main>
