@@ -1,17 +1,28 @@
-import { useId, useLayoutEffect, useRef } from 'react'
+import { useId } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
+import { useTray } from './motion/tray.ts'
+import { TabMarker, useTabSlide } from './motion/tabs.tsx'
+
+const tabs = [
+  { href: '/today', label: 'Today' },
+  { href: '/closet', label: 'Closet' },
+  { href: '/buy', label: 'Should I buy this?' },
+]
 
 type ShellProps = { children: ReactNode; nav?: boolean; className?: string }
 
 export function Shell({ children, nav = true, className = '' }: ShellProps) {
   const [path] = useLocation()
+  const active = tabs.findIndex(({ href }) => path === href || path.startsWith(href + '/'))
+  const screen = useTabSlide(path, active)
   return <div className={`kit-shell ${nav ? 'kit-with-nav' : ''} ${className}`}>
-    {children}
+    {nav ? <div ref={screen}>{children}</div> : children}
     {nav && <nav aria-label="Main" className="kit-nav">
-      <Link href="/today" aria-current={path === '/today' ? 'page' : undefined}>Today</Link>
-      <Link href="/closet" aria-current={path.startsWith('/closet') ? 'page' : undefined}>Closet</Link>
-      <Link href="/buy" className="kit-buy" aria-current={path === '/buy' ? 'page' : undefined}>Should I buy this?</Link>
+      {tabs.map(({ href, label }, index) => <Link key={href} href={href}
+        className={href === '/buy' ? 'kit-buy' : undefined} aria-current={active === index ? 'page' : undefined}>
+        {label}<TabMarker active={active === index} />
+      </Link>)}
     </nav>}
   </div>
 }
@@ -35,24 +46,15 @@ function trapTab(event: KeyboardEvent<HTMLDialogElement>) {
 
 export function Tray({ title, open, onClose, children }: TrayProps) {
   const heading = useId()
-  const ref = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    const dialog = ref.current!
-    if (!open) return
-    const previous = document.activeElement
-    dialog.showModal()
-    return () => {
-      dialog.close()
-      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true })
-    }
-  }, [open])
+  const { ref, handle, dy } = useTray(open, onClose)
 
   return <dialog className="kit-tray" ref={ref} aria-labelledby={heading}
+    data-dragging={dy > 0 || undefined} style={{ transform: dy ? `translateY(${dy}px)` : undefined }}
     onKeyDown={trapTab}
     onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
     <div className="kit-sheet">
-      <header>
+      <header {...handle}>
         <h2 id={heading}>{title}</h2>
         <button type="button" aria-label="Close" onClick={onClose}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">

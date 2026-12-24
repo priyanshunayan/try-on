@@ -106,3 +106,12 @@ it('shares polling, stops when hidden or idle, and refreshes on focus', async ()
   window.dispatchEvent(new Event('focus'))
   expect(read).toHaveBeenCalledTimes(4)
 })
+
+it('refreshes even when a write succeeded on the server but the response was lost', async () => {
+  await store.refresh()
+  read.mockResolvedValueOnce(working)
+  await expect(store.update(s => ({ ...s, aiAvailable: false }), async () => {
+    throw new ApiProblem('Try again.')
+  })).rejects.toThrow()
+  expect(store.getSnapshot()).toEqual({ state: working, loading: false, problem: 'Try again.' })
+})

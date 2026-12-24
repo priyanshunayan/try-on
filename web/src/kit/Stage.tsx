@@ -4,6 +4,8 @@ import type { BodyPhoto, Item } from '../../../shared/types.ts'
 import { ApiProblem, retryItem } from './api.ts'
 import { Button, Notice } from './controls.tsx'
 import { itemStatus, outfitLayers } from './layers.ts'
+import { BrushStroke, StrokeWipe } from './motion/index.ts'
+import { useSwap } from './motion/useSwap.ts'
 import { refresh } from './state.ts'
 import { useDecoded } from './useDecoded.ts'
 
@@ -11,6 +13,7 @@ type StageProps = {
   photo: BodyPhoto | null
   items: readonly Item[]
   worn: readonly string[]
+  preload?: readonly string[]
   className?: string
 }
 
@@ -32,7 +35,7 @@ function PhotoTile({ item, onPerson }: { item: Item; onPerson: boolean }) {
   }
 
   return <div className="kit-photo">
-    <img src={item.photoUrl} alt={item.name} />
+    <img src={item.photoUrl} alt={item.name} loading="lazy" />
     <span>{itemStatus(item, onPerson)}</span>
     {failed && <Button variant="secondary" disabled={waiting} onClick={retry}
       aria-label={`Try again with ${item.name}`}>Try again</Button>}
@@ -40,11 +43,13 @@ function PhotoTile({ item, onPerson }: { item: Item; onPerson: boolean }) {
   </div>
 }
 
-export function Stage({ photo, items, worn, className = '' }: StageProps) {
+export function Stage({ photo, items, worn, preload, className = '' }: StageProps) {
   const next = useMemo(() => outfitLayers(photo, items, worn), [photo, items, worn])
-  const { shown, failed, retry } = useDecoded(next, photo, items)
+  const { shown, failed, retry } = useDecoded(next, items, preload)
   const person = !!shown?.layers.length
-  return <div className={`kit-stage ${className}`} aria-busy={shown !== next && !failed.length}>
+  const stage = useSwap(shown)
+  return <div ref={stage} className={`kit-stage ${className}`} aria-busy={shown !== next && !failed.length}>
+    <BrushStroke mode="flick" />
     {person && shown && <div className="kit-frame" role="img"
       aria-label={`Your outfit. ${shown.outfit.map(item => item.name).join(', ')}`}>
       {shown.layers.map(({ url, clipUrl }) => {
@@ -64,5 +69,5 @@ let revealed = false
 export function FirstOutfitSweep({ children }: { children: ReactNode }) {
   const [animate] = useState(() => !revealed)
   useEffect(() => { revealed = true }, [])
-  return <div className={animate ? 'kit-sweep' : undefined}>{children}</div>
+  return animate ? <StrokeWipe first>{children}</StrokeWipe> : children
 }

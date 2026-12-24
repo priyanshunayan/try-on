@@ -7,7 +7,7 @@ export function outfitLayers(photo: BodyPhoto | null, items: readonly Item[], wo
   const dress = chosen.some(item => item.category === 'dress')
   const outfit = chosen.filter(item => !dress || (item.category !== 'top' && item.category !== 'bottom'))
   const layers: ImageLayer[] = []
-  if (photo?.status !== 'ready' || !photo.baseUrl) return { layers, tiles: outfit, outfit }
+  if (!photo?.baseUrl) return { layers, tiles: outfit, outfit }
 
   const ready = (item: Item) => item.category !== 'bag' && item.reading === 'ready'
     && item.layer.status === 'ready' && !!item.layer.url

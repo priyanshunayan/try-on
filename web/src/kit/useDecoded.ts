@@ -1,53 +1,83 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { BodyPhoto, Item } from '../../../shared/types.ts'
+import type { Item } from '../../../shared/types.ts'
 import type { outfitLayers } from './layers.ts'
 
 type Outfit = ReturnType<typeof outfitLayers>
+const limit = 24
 
 function decode(url: string) {
   const image = new Image()
   image.src = url
-  return image.decode().then(() => image, () => null)
+  return { image, ready: image.decode().then(() => true, () => false) }
 }
 
 function sources(outfit: Outfit) {
-  return [
+  const urls = [
     ...outfit.layers.flatMap(layer => layer.clipUrl ? [layer.url, layer.clipUrl] : [layer.url]),
     ...outfit.tiles.map(item => item.photoUrl),
   ]
+  return [...new Set(urls)].slice(0, limit)
 }
 
-export function useDecoded(next: Outfit, photo: BodyPhoto | null, items: readonly Item[]) {
-  const cache = useRef(new Map<string, Promise<HTMLImageElement | null>>())
+export function layerBudget(next: Outfit, items: readonly Item[], preload: readonly string[], recent: string[]) {
+  const keep = new Set(sources(next))
+  const choices = new Map(preload.length ? items.map(item => [item.id, item] as const) : [])
+  for (const id of preload) {
+    if (keep.size >= limit) break
+    const item = choices.get(id)
+    if (!item) continue
+    const { layer } = item
+    if (next.layers.length && item.category !== 'bag' && layer.status === 'ready' && layer.url) {
+      keep.add(layer.url)
+      if (layer.clipUrl && keep.size < limit) keep.add(layer.clipUrl)
+    } else keep.add(item.photoUrl)
+  }
+  for (const url of recent) {
+    if (keep.size >= limit) break
+    keep.add(url)
+  }
+  return keep
+}
+
+const none: string[] = []
+
+export function useDecoded(next: Outfit, items: readonly Item[], preload: readonly string[] = none) {
+  const cache = useRef(new Map<string, ReturnType<typeof decode>>())
+  const recent = useRef<string[]>([])
   const [shown, setShown] = useState<Outfit>()
   const [failed, setFailed] = useState<string[]>([])
   const [attempt, setAttempt] = useState(0)
 
   useLayoutEffect(() => {
+    const images = cache.current
+    return () => {
+      for (const { image } of images.values()) if (!image.complete) image.removeAttribute('src')
+      images.clear()
+    }
+  }, [])
+
+  useLayoutEffect(() => {
     let current = true
     const images = cache.current
     const wanted = sources(next)
-    const keep = new Set(wanted)
-    if (next.layers.length) {
-      for (const url of Object.values(photo?.defaults ?? {})) keep.add(url)
-      for (const { layer, category, photoUrl } of items) {
-        if (category === 'bag') keep.add(photoUrl)
-        if (layer.status !== 'ready') continue
-        if (layer.url) keep.add(layer.url)
-        if (layer.clipUrl) keep.add(layer.clipUrl)
-      }
+    const keep = layerBudget(next, items, preload, recent.current)
+    for (const [url, entry] of images) {
+      if (keep.has(url)) continue
+      if (!entry.image.complete) entry.image.removeAttribute('src')
+      images.delete(url)
     }
-    for (const url of images.keys()) if (!keep.has(url)) images.delete(url)
-    // Keep decoded images alive, but never block a swap on unworn clothes.
     for (const url of keep) if (!images.has(url)) images.set(url, decode(url))
-    void Promise.all(wanted.map(url => images.get(url))).then(results => {
+    void Promise.all(wanted.map(url => images.get(url)?.ready)).then(results => {
       if (!current) return
       const broken = wanted.filter((_, index) => !results[index])
       setFailed(broken)
-      if (!broken.length) setShown(next)
+      if (!broken.length) {
+        recent.current = [...new Set([...wanted, ...recent.current.filter(url => keep.has(url))])]
+        setShown(next)
+      }
     })
     return () => { current = false }
-  }, [next, photo, items, attempt])
+  }, [next, items, preload, attempt])
 
   function retry() {
     for (const url of failed) cache.current.delete(url)
