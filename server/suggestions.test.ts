@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import type { SuggestInput } from './contracts.ts'
+import type { Pictures, SuggestInput } from './contracts.ts'
 import { buildApp } from './app.ts'
 import { addItem } from './closet.ts'
 import { createFakeStylist, createFakeTryOn } from './fakes.ts'
@@ -15,8 +15,8 @@ let app: ReturnType<typeof buildApp>
 let cookie: string
 let visitor: string
 let id: string
-const suggest = vi.fn(async (input: SuggestInput) => {
-  if (!input.rulesOnly) store.budget.onSpend('style', 0.002)
+const suggest = vi.fn(async (input: SuggestInput, see?: () => Promise<Pictures>) => {
+  if (see) store.budget.onSpend('style', 0.002)
   return [{ itemIds: [input.items[0]!.id], occasion: input.occasion, reason: 'These colours go well together.' }]
 })
 
@@ -100,23 +100,40 @@ test('styling spends money without consuming the visitor job quota and rules-onl
   expect(store.budget.available(visitor, 'layer')).toBe(true)
   await store.budget.run(visitor, 'layer', async () => {})
   expect(store.budget.available(visitor, 'layer')).toBe(false)
-  store.budget.onSpend('base', 9.996)
+  store.budget.onSpend('base', 9.983)
   await get('?occasion=work')
-  expect(suggest.mock.lastCall![0].rulesOnly).not.toBe(true)
+  expect(suggest.mock.lastCall![1]).toBeDefined()
   expect(store.budget.available(visitor, 'style')).toBe(false)
   for (let i = 0; i < 2; i++) {
     expect(await get('?occasion=evening')).toHaveLength(1)
-    expect(suggest.mock.lastCall![0].rulesOnly).toBe(true)
+    expect(suggest.mock.lastCall![1]).toBeUndefined()
   }
   expect(suggest).toHaveBeenCalledTimes(4)
 })
 
-test('a failed suggestion does not poison the cache', async () => {
+test('when the AI fails the rules answer, and the next visit asks again', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   suggest.mockRejectedValueOnce(new Error('Stylist unavailable'))
-  const failed = await app.inject({ url: '/api/suggestions', headers: { cookie } })
-  expect(failed.statusCode).toBe(500)
-  expect(log).toHaveBeenCalledTimes(1)
   expect(await get()).toHaveLength(1)
-  expect(suggest).toHaveBeenCalledTimes(2)
+  expect(suggest.mock.calls.map(([, see]) => !!see)).toEqual([true, false])
+  expect(log).toHaveBeenCalledTimes(1)
+  await get()
+  expect(suggest.mock.lastCall![1]).toBeDefined()
+})
+
+test('one visitor can ask the stylist 100 times a day', async () => {
+  for (let i = 0; i < 99; i++) await store.budget.run(visitor, 'style', async () => {})
+  expect(store.budget.available(visitor, 'style')).toBe(true)
+  await store.budget.run(visitor, 'style', async () => {})
+  expect(store.budget.available(visitor, 'style')).toBe(false)
+  expect(store.budget.available('someone else', 'style')).toBe(true)
+})
+
+test('gives an opinion only on items the visitor owns', async () => {
+  const opinion = (payload: object) => app.inject({ method: 'POST', url: '/api/opinion', headers: { cookie }, payload })
+  expect((await opinion({ itemIds: [id], occasion: 'work' })).json()).toEqual({ reason: 'These colours go well together.' })
+  expect((await opinion({ itemIds: ['other'], occasion: 'work' })).statusCode).toBe(404)
+  expect((await opinion({ itemIds: [id, id], occasion: 'work' })).statusCode).toBe(404)
+  expect((await opinion({ itemIds: [], occasion: 'work' })).statusCode).toBe(400)
+  expect((await opinion({ itemIds: [id], occasion: 'party' })).statusCode).toBe(400)
 })

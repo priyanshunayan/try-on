@@ -246,58 +246,60 @@ flowchart LR
 
 ## How Swish chooses outfits
 
-Rules make the outfits. AI only puts them in order and writes the reasons.
+AI is the stylist. It sees the clothes and the person, and it makes the outfits. The code checks each answer.
 
 ```mermaid
 flowchart TD
-  A["Items in the closet that are not in the wash"] --> B["Rules compare colour, light and dark, fit, pattern, formality and warmth"]
-  B --> C["Up to 12 good outfits"]
-  C --> D{"Is there AI budget?"}
-  D -->|No| G["Use the order and reasons from the rules"]
-  D -->|Yes| E["AI picks the best outfits and writes one sentence for each"]
-  E --> F{"Is the answer valid?"}
-  F -->|No| G
-  F -->|Yes| H["Show the outfits"]
+  A["Items in the closet that are not in the wash"] --> D{"Is there AI budget?"}
+  D -->|Yes| E["AI sees a small picture of each item and the base picture of the visitor"]
+  E --> F["AI makes up to 8 outfits and writes one sentence for each"]
+  F --> V{"Can the visitor wear it?"}
+  V -->|Yes| H["Show the outfits"]
+  V -->|"No outfit is valid, or the call failed"| G["Rules make the outfits"]
+  D -->|No| G
   G --> H
 ```
 
-The rules are in `shared/style.ts`. The outfit suggestions, the list of items to swap and "Should I buy this?" all use them. These things make an outfit better:
+The instructions for the stylist are in `server/ai/stylist.ts`. They tell it to:
 
-- A known colour pair, such as navy with tan, olive with white, or black with camel.
-- A light item with a dark item.
-- A loose item with a slim or regular item.
-- Shoes and a bag of the same colour family.
-- Items that are as formal as the occasion.
+- Start each outfit from an idea, and use 2 or 3 colours.
+- Choose colours near the face that suit the visitor's own colouring. A fixed table of colour pairs cannot do this.
+- Balance loose and neat items, and keep the items at the same level of formality.
+- Examine each outfit again before it answers.
+- Write about the clothes only, and never about the visitor's body, skin, hair, age or face.
 
-These things make an outfit worse:
+The code accepts an outfit only if all of these are true:
 
-- Two dark colours that are almost the same, such as navy with black.
-- Two strong colours, or two different patterns.
-- Items with different levels of formality or warmth.
+- Each item is in the closet and is not in the wash.
+- There is a dress, or a top and a bottom. There is not more than one item of each category.
+- The visitor did not wear it today or in the last 2 days.
 
-If there are more than 3 good outfits, Swish does not show the weak ones. Swish also changes the items from one outfit to the next. After a swap, the rules write the new sentence. If the colours do not work, the sentence says so.
+If one sentence breaks the copy rules, Swish uses a sentence from the rules. Swish does not store anything about the visitor's colouring.
 
-- The rules avoid outfits that the visitor wore today or in the last 2 days.
-- The AI can choose only from the list that the rules made. It cannot invent an item.
-- If one AI sentence breaks the copy rules, Swish uses the sentence from the rules.
-- Swish keeps the answers in memory until the end of the UTC day. The same question does not cost money again.
+After a swap, the AI gives an honest opinion of the new outfit.
+
+Swish keeps AI answers in memory until the end of the UTC day. The same question does not cost money again. It does not keep answers from the rules, so the next visit can ask the AI again.
+
+The rules are in `shared/style.ts`. They compare colour, light and dark, fit, pattern, formality and warmth. They also set the order of the items to swap, because that must be immediate.
+
+We wrote the instructions ourselves. We examined these public stylist skills for ideas: [fashion-skill](https://github.com/googlarz/fashion-skill), [clawic/skills](https://github.com/clawic/skills), [EngineeredPromptLibrary](https://github.com/princemanjee/EngineeredPromptLibrary) and [STYLA](https://github.com/Khushi1310-nayak/STYLA).
 
 ## How "Should I buy this?" decides
 
-Swish reads the new item with AI. The decision uses only rules, so it is immediate and easy to explain.
+The AI stylist sees the new item and the closet. It gives the good outfits and the similar items. A fixed rule makes the decision from those two numbers. If the AI is not available, the rules find the outfits and the similar items.
 
 ```mermaid
 flowchart TD
   A["Photo of the new item"] --> B["AI reads the tags"]
-  B --> C["Count the new outfits with this item"]
-  B --> D["Count similar items in the closet"]
+  B --> C["AI makes good outfits with this item and the closet"]
+  B --> D["AI finds items in the closet that do the same job"]
   C --> E{"3 or more outfits, and fewer than 2 similar items?"}
   D --> E
   E -->|Yes| F["We'd buy it"]
   E -->|No| G["We'd skip it"]
 ```
 
-An item is similar if it has the same category, colour family and pattern, and almost the same formality.
+For the rules, an item is similar if it has the same category, colour family and pattern, and almost the same formality.
 
 A new item is in the `checking` list until the visitor saves it. A visitor can check one item at a time. The next check removes the last one.
 
@@ -383,7 +385,7 @@ This is the data that goes to OpenAI:
 | Task | Data |
 |---|---|
 | Read an item | The item photo |
-| Rank outfits | Item tags and the occasion. No photos. |
+| Suggest outfits, judge a new item or a swap | Small pictures, names and categories of the items, the occasion and the base picture |
 | Make a base | The cropped body photo |
 | Iron an item | The item photo |
 | Make a layer | The base picture and the item photo |
@@ -396,6 +398,7 @@ The OpenAI key is only on the server. The image worker process does not get the 
 |---|---|
 | AI spend for all visitors | $10 for each UTC day (`DAILY_AI_USD`) |
 | Image jobs for one visitor | 100 for each UTC day |
+| Stylist questions for one visitor | 100 for each UTC day |
 | Requests from one IP address | 300 each minute, and 3,000 each minute for pictures |
 | New sessions from one IP address | 10 each hour |
 

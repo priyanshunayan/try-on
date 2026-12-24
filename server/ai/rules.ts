@@ -2,7 +2,7 @@ import { distance, mainColour, match, opinion } from '../../shared/style.ts'
 import type { Category, Suggestion, Verdict } from '../../shared/types.ts'
 import type { StylistItem, SuggestInput } from '../contracts.ts'
 
-const closestOccasion = { 1: 'weekend', 2: 'everyday', 3: 'everyday', 4: 'work', 5: 'evening' } as const
+export const closestOccasion = { 1: 'weekend', 2: 'everyday', 3: 'everyday', 4: 'work', 5: 'evening' } as const
 
 type Choice = StylistItem & { colour: ReturnType<typeof mainColour>; distance: number }
 type Candidate = { clothes: Choice[]; score: number }
@@ -161,6 +161,8 @@ export function candidates(input: SuggestInput) {
   return remaining.length ? remaining : ranked({ ...input, avoid: undefined }, 'suggest')
 }
 
+export const worthBuying = (outfits: number, similar: number) => outfits >= 3 && similar < 2
+
 export function judge(candidate: StylistItem, closet: StylistItem[]): Verdict {
   const owned = closet.filter(item => item.id !== candidate.id)
   const family = mainColour(candidate.colours).family
@@ -170,5 +172,5 @@ export function judge(candidate: StylistItem, closet: StylistItem[]): Verdict {
   const outfits = ranked({
     items: [...owned, candidate], occasion: closestOccasion[candidate.formality], mustInclude: candidate.id, count: 12,
   }, 'judge')
-  return { outfits, similarIds, buy: outfits.length >= 3 && similarIds.length < 2 }
+  return { outfits, similarIds, buy: worthBuying(outfits.length, similarIds.length) }
 }

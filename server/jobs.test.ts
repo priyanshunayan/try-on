@@ -29,7 +29,8 @@ beforeEach(() => {
   stylist = {
     async readItems() { return [found] },
     async suggest() { return [] },
-    judge() { return { buy: false, outfits: [], similarIds: [] } },
+    async opinion() { return '' },
+    async judge() { return { buy: false, outfits: [], similarIds: [] } },
   }
   tryOn = {
     async prepareBase(input) {

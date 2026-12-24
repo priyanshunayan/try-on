@@ -108,6 +108,9 @@ export const deleteItem = (id: string) => json<void>(itemPath(id), { method: 'DE
 export const retryItem = (id: string) => json<Item>(itemPath(id) + '/retry', { method: 'POST' })
 export const getVerdict = (id: string) => json<Verdict>(itemPath(id) + '/verdict')
 
+export const getOpinion = (itemIds: string[], occasion: Occasion) =>
+  json<{ reason: string }>('/api/opinion', write('POST', { itemIds, occasion }))
+
 export function getSuggestions({ occasion, item, count }: { occasion: Occasion; item?: string; count?: number }) {
   const query = new URLSearchParams({ occasion })
   if (item !== undefined) query.set('item', item)

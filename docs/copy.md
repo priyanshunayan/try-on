@@ -21,7 +21,7 @@
 - **photo.title:** Add a photo of yourself
 - **photo.body:** Face the camera. Make sure your whole body is in the photo.
 - **photo.buttons:** Choose a photo / Take a photo / Skip for now
-- **photo.note:** We store your photo to show you outfits. OpenAI uses it to create the previews.
+- **photo.note:** We store your photo to show you outfits. OpenAI uses it to create the previews and suggest outfits.
 - **clothes.title:** Add clothes to your closet
 - **clothes.body:** Start with a few tops and bottoms. A screenshot of past orders works too.
 - **clothes.tile:** Add more / Take a photo

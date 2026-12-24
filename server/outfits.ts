@@ -1,15 +1,29 @@
 import { createHash, randomUUID } from 'node:crypto'
+import { basename } from 'node:path'
 import type { FastifyInstance } from 'fastify'
-import { OCCASIONS } from '../shared/types.ts'
+import sharp from 'sharp'
+import { CATEGORIES, OCCASIONS } from '../shared/types.ts'
 import type { Item, Occasion, Outfit, Suggestion } from '../shared/types.ts'
-import type { StylistItem, SuggestInput } from './contracts.ts'
-import { items } from './closet.ts'
-import { missing, RequestError } from './errors.ts'
+import type { Pictures, StylistItem, SuggestInput } from './contracts.ts'
+import { bodyPhoto, items, itemPicture } from './closet.ts'
+import { logFailure, missing, RequestError } from './errors.ts'
 import type { Services } from './jobs.ts'
 import type { Store } from './store.ts'
 
 function tags({ id, name, category, colours, pattern, formality, warmth, fit }: Item): StylistItem {
   return { id, name, category, colours, pattern, formality, warmth, fit }
+}
+
+const small = (picture: Buffer, height: number) => sharp(picture).resize(height, height, { fit: 'inside' })
+  .flatten({ background: '#ffffff' }).jpeg({ quality: 85 }).toBuffer()
+
+async function pictures(store: Store, visitor: string, ids: string[]): Promise<Pictures> {
+  const base = bodyPhoto(store, visitor)?.baseUrl
+  const [photos, person] = await Promise.all([
+    Promise.all(ids.map(async id => [id, await small(store.read(itemPicture(store, visitor, id)), 256)] as const)),
+    base ? small(store.read(basename(base)), 768) : undefined,
+  ])
+  return { items: new Map(photos), person }
 }
 
 export function outfits(store: Store, visitor: string, id?: string): Outfit[] {
@@ -38,8 +52,34 @@ function flags(body: Flags) {
 
 export function outfitRoutes(app: FastifyInstance, { store, stylist }: Services) {
   const db = store.db
-  const cache = new Map<string, Promise<Suggestion[]>>()
+  const cache = new Map<string, Promise<unknown>>()
   let cacheDay = ''
+
+  // Asks the AI, or our own rules when there is no budget or it fails.
+  // The same question on the same day gets the same answer, and concurrent ones share a call.
+  // Answers from the rules aren't kept, so the next visit can ask the AI again.
+  async function ask<T>(visitor: string, route: string, clothes: StylistItem[], question: unknown,
+    answer: (see?: () => Promise<Pictures>) => Promise<T>) {
+    const today = new Date().toISOString().slice(0, 10)
+    if (cacheDay !== today) {
+      cache.clear()
+      cacheDay = today
+    }
+    const person = bodyPhoto(store, visitor)?.baseUrl
+    const key = createHash('sha256').update(JSON.stringify([visitor, person, route, clothes, question])).digest('hex')
+    let pending = cache.get(key) as Promise<T> | undefined
+    if (!pending) {
+      if (!store.budget.available(visitor, 'style')) return answer()
+      pending = store.budget.run(visitor, 'style', () => answer(() => pictures(store, visitor, clothes.map(i => i.id))))
+      if (cache.size >= 500) cache.delete(cache.keys().next().value!)
+      cache.set(key, pending)
+      pending.catch(error => {
+        if (cache.get(key) === pending) cache.delete(key)
+        logFailure({ route }, 1, error)
+      })
+    }
+    return pending.catch(() => answer())
+  }
 
   app.get<{ Querystring: { occasion?: Occasion; item?: string; count?: string } }>('/api/suggestions', async request => {
     const { visitor, query } = request
@@ -54,10 +94,6 @@ export function outfitRoutes(app: FastifyInstance, { store, stylist }: Services)
     const now = Date.now()
     const today = new Date(now).toISOString().slice(0, 10)
     const since = new Date(now - 2 * 86400000).toISOString().slice(0, 10)
-    if (cacheDay !== today) {
-      cache.clear()
-      cacheDay = today
-    }
     const recent = db.prepare(`
       SELECT itemSet FROM outfits WHERE visitor=? AND wornOn BETWEEN ? AND ? ORDER BY itemSet
     `).all(visitor, since, today)
@@ -65,22 +101,18 @@ export function outfitRoutes(app: FastifyInstance, { store, stylist }: Services)
       items: closet.map(tags), occasion, count, mustInclude: query.item || undefined,
       avoid: recent.map(row => JSON.parse(row.itemSet as string)),
     }
-    const key = createHash('sha256').update(JSON.stringify([visitor, input])).digest('hex')
-    const cached = cache.get(key)
-    if (cached) return { outfits: await cached }
-    if (!store.budget.available(visitor, 'style')) {
-      return { outfits: await stylist.suggest({ ...input, rulesOnly: true }) }
+    return { outfits: await ask(visitor, '/api/suggestions', input.items, input, see => stylist.suggest(input, see)) }
+  })
+
+  app.post<{ Body: Pick<Suggestion, 'itemIds' | 'occasion'> }>('/api/opinion', async ({ visitor, body }) => {
+    const { itemIds, occasion } = body ?? {}
+    if (!Array.isArray(itemIds) || !itemIds.length || itemIds.length > CATEGORIES.length || !OCCASIONS.includes(occasion)) {
+      throw new RequestError('Choose items and an occasion.')
     }
-    // Concurrent reloads share one call. Failed calls must be retryable.
-    const pending = store.budget.run(visitor, 'style', () => stylist.suggest(input))
-    if (cache.size >= 500) cache.delete(cache.keys().next().value!)
-    cache.set(key, pending)
-    try {
-      return { outfits: await pending }
-    } catch (error) {
-      if (cache.get(key) === pending) cache.delete(key)
-      throw error
-    }
+    const clothes = items(store, visitor).filter(i => itemIds.includes(i.id) && i.reading === 'ready')
+    if (clothes.length !== itemIds.length) missing()
+    const tagged = clothes.map(tags)
+    return { reason: await ask(visitor, '/api/opinion', tagged, occasion, see => stylist.opinion(tagged, occasion, see)) }
   })
 
   app.get<{ Params: { id: string } }>('/api/items/:id/verdict', request => {
@@ -89,7 +121,8 @@ export function outfitRoutes(app: FastifyInstance, { store, stylist }: Services)
     if (!candidate) missing()
     if (candidate.reading !== 'ready') throw new RequestError('This item isn’t ready yet.')
     const closet = all.filter(i => i.list === 'closet' && i.reading === 'ready')
-    return stylist.judge(tags(candidate), closet.map(tags))
+    const [item, ...owned] = [candidate, ...closet].map(tags) as [StylistItem, ...StylistItem[]]
+    return ask(request.visitor, '/api/items/:id/verdict', [item, ...owned], null, see => stylist.judge(item, owned, see))
   })
 
   app.post<{ Body: Omit<Outfit, 'id' | 'saved'> & Flags }>('/api/outfits', (request, reply) => {

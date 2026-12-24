@@ -172,6 +172,11 @@ export function saveFound(store: Store, visitor: string, id: string, found: (Fou
   if (found[0]?.picture) store.discard(row.image as string)
 }
 
+/** The best picture of an item there is so far. */
+export function itemPicture(store: Store, visitor: string, id: string) {
+  return store.db.prepare('SELECT coalesce(clean,image) picture FROM items WHERE visitor=? AND id=?').get(visitor, id)!.picture as string
+}
+
 export function saveClean(store: Store, visitor: string, id: string, picture: Buffer) {
   const row = store.db.prepare('SELECT clean FROM items WHERE visitor=? AND id=?').get(visitor, id)!
   store.discard(row.clean as string | null)
