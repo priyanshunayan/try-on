@@ -4,6 +4,9 @@ primary_region = "iad"
 [build]
   dockerfile = "Dockerfile"
 
+  [build.args]
+    VITE_CONTACT_EMAIL = "heypriyanshu@gmail.com"
+
 [env]
   DATA_DIR = "/data"
   NODE_ENV = "production"
@@ -29,5 +32,5 @@ primary_region = "iad"
     grace_period = "15s"
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "1gb"
+  size = "shared-cpu-8x"
+  memory = "2gb"

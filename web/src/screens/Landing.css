@@ -157,8 +157,21 @@
     min-height: min(54vw, 870px);
   }
 
-  .landing-wear h2 {
-    max-width: 6ch;
+  .landing .landing-wear {
+    grid-template-columns: 43% 1fr;
+  }
+
+  /* Two lines. The second may run into the empty edge of the picture. */
+  .landing-wear > div {
+    position: relative;
+    z-index: 1;
+  }
+
+  .landing .landing-wear h2 {
+    width: max-content;
+    max-width: 7em;
+    font-size: min(6.6vw, 106px, 15svh);
+    text-wrap: balance;
   }
 
   .landing :is(.landing-wear, .landing-shop, .landing-same) img {
@@ -317,7 +330,7 @@
     padding-block: clamp(28px, 6svh, 80px) 24px;
   }
 
-  .landing :is(.landing-wear, .landing-shop, .landing-same) h2 {
+  .landing :is(.landing-shop, .landing-same) h2 {
     font-size: min(7.22vw, 116px, 15svh);
   }
 

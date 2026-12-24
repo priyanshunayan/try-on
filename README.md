@@ -36,19 +36,20 @@ A cookie opens the closet. Anyone with its private link can view and edit it.
 
 Sign in with `fly auth login`. Choose a unique app name in `fly.toml` and use
 that name below. Change the region there if needed. Set `OPENAI_API_KEY` in
-your shell first. Replace the example contact address on every build.
+your shell first. The privacy page's contact address is in `fly.toml`.
 
 ```sh
 fly apps create swish-closet
 fly secrets set --stage OPENAI_API_KEY="$OPENAI_API_KEY"
-fly deploy --ha=false --build-arg VITE_CONTACT_EMAIL=help@example.org
+fly deploy --ha=false
 fly status
 ```
 
 Keep one Machine. Its SQLite database and photos share one 3 GB volume at
 `/data`. The Docker build downloads the model. The server runs as `node`.
 Fly checks `GET /` and keeps the Machine running so queued work can finish.
-The image worker peaked near 700 MB, so 1 GB leaves room for the server.
+The image worker needs about 800 MB. A 1 GB Machine runs out of memory, so use 2 GB. Fly
+slows long image work on 1 shared CPU, so use `shared-cpu-8x`.
 Deploys can briefly interrupt service. Watch free disk space as closets grow.
 
 ## Costs and limits
@@ -75,3 +76,5 @@ and `swish.sqlite-shm` files and the `files/` directory aside. Copy
 `swish.sqlite` and `files/` from **one** backup into `DATA_DIR`. Give the
 server user ownership of both, including the files inside. Restart Swish
 and check a closet and its photos before discarding the old data.
+
+See [how Swish works](docs/ARCHITECTURE.md) for the architecture.
