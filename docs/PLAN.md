@@ -15,6 +15,7 @@ Read first: `shared/types.ts`, `server/contracts.ts`, `docs/copy.md`, `docs/desi
 - The sandbox has no network and cannot open ports. Use Fastify `inject`, not a listening server.
 - Yellow means "not owned yet": only "Should I buy this?" uses it. Everything else is cobalt, white and ink.
 - Accessible: real buttons and links, labels, visible focus, 44 px touch targets, reduced motion respected, works at 320 px and on desktop.
+- Motion follows `docs/MOTION.md`, using the pieces in `web/src/kit/motion/`.
 
 ## Product rules
 - No accounts. A secure cookie recognises the visitor. A private link opens the same closet on another device.
@@ -56,10 +57,11 @@ JSON unless noted. Errors are `ApiError` with a plain sentence. All routes need 
 | 3 | Try-on: standing photo and garment layers, moved from `experiments/try-on` | `server/tryon/` |
 | 4 | Landing page | `web/src/screens/Landing.*`, `web/src/screens/landing/`, `web/public/img/` |
 | 5 | App kit: API client, live state, the person stage, bottom bar, tray, buttons, item tile | `web/src/kit/` |
+| 5b | Motion kit: strokes, swipe, tab marker, loaders, stamp, fly-to-tab | `web/src/kit/motion/`, and `web/src/kit/` to use them |
 | 6 | First visit: add photo, add clothes, first outfit | `web/src/screens/AddPhoto.*`, `AddClothes.*`, `web/src/screens/start/` |
 | 7 | Today, and changing an item | `web/src/screens/Today.*`, `web/src/screens/today/` |
 | 8 | Closet, outfits with one item, saved outfits, wishlist, private link | `web/src/screens/Closet.*`, `ItemOutfits.*`, `web/src/screens/closet/` |
 | 9 | Should I buy this? | `web/src/screens/Buy.*`, `web/src/screens/buy/` |
 | 10 | Privacy page, Fly.io files, backup, README, end-to-end test | `Privacy.*`, `Dockerfile`, `fly.toml`, `scripts/`, `tests/`, `README.md` |
 
-Tasks 1 to 5 run side by side. Tasks 6 to 9 run side by side after them. Task 10 is last.
+Tasks 1 to 5 run side by side. Task 5b follows task 5. Tasks 6 to 9 run side by side after that. Task 10 is last.

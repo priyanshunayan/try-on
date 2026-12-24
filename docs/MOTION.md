@@ -1,0 +1,32 @@
+# Motion
+
+The brushstroke is Swish's signature. It paints things in, points at what changed and wipes things away. Clothes behave like cloth: they swing, drop and settle. Everything else stays still.
+
+## Rules
+- Motion answers a tap or shows real progress. It never delays the answer: content is usable at once and input is never blocked.
+- Interrupting is fine. A second tap starts from where things are now; nothing queues.
+- Animate only transform, opacity, clip-path and stroke-dashoffset. 60 frames a second on a mid-range phone.
+- Timing: tap feedback 120 ms, small changes 220 ms, screens and trays 320 ms, signature moments 700 ms at most.
+- Easing: `--ease-out: cubic-bezier(.2,.8,.2,1)`, and `--ease-settle: linear(...)`, a soft spring with one small overshoot, for clothes and stamps only.
+- Reduced motion: every moment has a still version that says the same thing. Simple 120 ms fades are allowed.
+- Use CSS, the Web Animations API and pointer events. No animation library, no confetti, no bouncing dots, no grey shimmer blocks.
+
+## Moments
+| Where | What happens |
+|---|---|
+| First outfit | The brushstroke sweeps across and the outfit is painted in behind it. 700 ms, once |
+| Swapping an item | The new item drops in about 14 px from above, settles, and a thin brushstroke flicks behind the person. The rest of the outfit does not move. The tapped tile dips |
+| Show another outfit | A stroke wipes across and the next outfit appears behind it; the reason line changes with it |
+| Swiping outfits | The person follows the finger with a slight tilt, the next outfit already peeking in. A flick carries its speed. At the end it resists and comes back. Arrow keys and buttons do the same thing |
+| Switching tabs | The bar's marker is a small brushstroke that repaints itself under the new tab. The screen slides a little in the direction of the tab. Scroll positions are kept |
+| Tray | Rises from the bottom and can be dragged down to close; the person moves up a little to stay visible |
+| Saving | The heart fills like a dab of paint, with one small ring |
+| Reading an item | A hanger swings gently above the photo; the name writes itself in when known |
+| Getting an item ready | A line of paint slowly goes round the tile's edge while work is under way. It never shows a percentage or pretends to know how long is left |
+| Preparing the standing photo | An outline figure is sketched by one continuous brush line, then coloured in, looping slowly. When ready, the real photo is painted over it |
+| Checking an item to buy | Closet items flick past beside the new one like clothes on a rail, then slow down and stop on the ones that go with it |
+| We'd buy it | The headline lands like a stamp with a settle, a broad stroke is painted behind it, then the matching items hop in one after another, 60 ms apart |
+| We'd skip it | Calm, never a telling-off: the item swings back on its hanger to one side and the similar items slide in next to it |
+| Added to closet or wishlist | The item's picture shrinks and flies to its tab, and the tab's stroke repaints |
+| Closet opens | Tiles hang in from the top row with a tiny swing, 25 ms apart, first eight only, once per visit |
+| Something went wrong | No shaking. The stroke stops halfway and the message appears |
