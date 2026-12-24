@@ -135,3 +135,35 @@
   .today-choices .kit-item, .today-choices .today-slot { font-size: 12px; }
   .today .kit-sheet h2 { font-size: 24px; }
 }
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .today > header, .today > header:has(+ .today-panel) { padding: 0; }
+  .today h1 { font-size: clamp(46px, 4.4vw, 64px); }
+  .today-controls { margin-block: 22px; }
+  .today-controls select, .today-controls .kit-button { background: var(--mist); }
+  .today-controls select { font-size: 17px; }
+  .today .sw-reveal { display: contents; }
+  .today .sw-sweep { width: var(--hero); z-index: 1; }
+  .today-reason, .today-panel { padding: 0; border-radius: 0; }
+  .today-reason { font-size: clamp(20px, 1.6vw, 24px); }
+  .today-reason p { padding-bottom: 26px; }
+  .today-panel { gap: 18px; }
+  .today-hint, .today-link { font-size: 16px; }
+  .today-items { gap: 10px; margin: -4px 0 8px; }
+  .today-items > * { max-width: 144px; }
+  .today-items .kit-item img, .today-items .today-slot span { height: clamp(88px, 13dvh, 128px); }
+  .today-items .kit-item, .today-items .today-slot { font-size: 15px; }
+  .today:has(.kit-tray[open]) :is(.today-panel, .today-reason) { background: var(--paper); }
+  .today:has(.kit-tray[open]) :is(.today-panel > :not(.kit-tray), .today-reason p) { visibility: visible; }
+  .today-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); overflow: visible; }
+  .today-choices .kit-item, .today-choices .today-slot { font-size: 14px; }
+  .today-first-copy { padding: 0; }
+  .today-first-copy h1 { font-size: clamp(56px, 5.8vw, 88px); }
+  .today-first-copy p { font-size: 22px; margin-top: 24px; }
+  .today-first-copy button { position: static; margin-top: 32px; background: var(--mist); width: 64px; }
+  .today:has(.kit-empty)::before {
+    background-image: url('/img/coat.webp'), url('../kit/brush.svg');
+    background-size: auto 90%, contain;
+  }
+  .today .kit-empty { text-align: left; justify-items: start; padding: 28px 0 0; font-size: 18px; }
+}

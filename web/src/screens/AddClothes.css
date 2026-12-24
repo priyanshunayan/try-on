@@ -115,3 +115,32 @@
   text-align: center;
   margin-bottom: 10px;
 }
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .start-clothes {
+    --intro: min(35vw, 360px);
+    padding: 112px 0 32px;
+    margin-left: var(--edge);
+    width: var(--intro);
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .start-clothes > header { padding: 0 6px 0 0; }
+  .start-clothes h1 { font-size: clamp(42px, 4vw, 51px); }
+  .start-clothes > p { margin: 18px 0 0; font-size: 18px; }
+  .start-clothes .start-grid {
+    --tile: 170px;
+    position: absolute;
+    inset: 0 0 0 calc(var(--edge) + var(--intro));
+    padding: 112px var(--edge) 36px;
+    overflow-y: auto;
+    grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
+    gap: 28px 20px;
+    align-content: start;
+    margin: 0;
+  }
+  .start-grid .kit-item, .start-grid .kit-primary { font-size: 15px; }
+  .start-grid .kit-picker:only-child .kit-primary { min-height: 48dvh; font-size: 21px; }
+  .start-clothes footer { position: static; margin-top: 32px; padding: 0 6px 8px; }
+}

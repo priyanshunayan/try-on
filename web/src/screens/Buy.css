@@ -166,3 +166,66 @@
   .buy-example img { height: 100px; }
   .buy-sheet { padding-block: 16px; }
 }
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .buy {
+    --ground: var(--yellow);
+    --spacing: clamp(10px, 5dvh - 26px, 18px);
+  }
+  .kit-shell .buy.kit-split { padding-block: calc(1.5 * var(--spacing)); }
+  .buy-close { left: 24px; top: 24px; z-index: 1; }
+  .buy-start { flex: none; gap: 32px; padding: 0; }
+  .buy-start h1 { font-size: clamp(62px, 5.8vw, 88px); }
+  .buy-start section { font-size: clamp(18px, 1.4vw, 21px); }
+  .buy-start li { margin-top: 14px; }
+  .buy-example {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--hero);
+    background: transparent;
+  }
+  .buy-example img { height: min(52dvh, 34vw); margin-bottom: 18px; }
+  .buy-example strong { font-size: clamp(21px, 2vw, 32px); }
+  .buy-example p { color: var(--ink); font-size: 18px; }
+  .buy-check {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--hero);
+    min-height: 0;
+    padding-left: var(--edge);
+  }
+  .buy-candidate { max-width: 44dvh; }
+  .buy-check .sw-track > div { width: clamp(110px, 10vw, 180px); padding-right: 12px; }
+  .buy-tag {
+    position: static;
+    align-self: flex-start;
+    max-width: 100%;
+    background: var(--mist);
+    margin-bottom: var(--spacing);
+  }
+  .buy-tag span { white-space: normal; overflow-wrap: anywhere; }
+  .buy.kit-split .sw-deck { color: var(--ink); }
+  .buy .sw-arrows { padding: 4px 0 18px; }
+  .buy-sheet { margin: 0; gap: var(--spacing); padding: 0; border-radius: 0; }
+  .buy-sheet h1 { font-size: clamp(42px, 4vw, 62px); }
+  .buy-yes, .buy-no { gap: var(--spacing); }
+  .buy-yes .sw-stamp { padding-block: min(2dvh, 20px); }
+  .buy-sheet .sw-rail { overflow: visible; }
+  .buy-reason p { font-size: clamp(17px, 1.4vw, 21px); }
+  .buy-sheet .buy-row, .buy .sw-away .buy-row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    overflow: visible;
+  }
+  .buy-sheet .kit-item img { height: clamp(60px, 9dvh, 105px); }
+  .buy-sheet .kit-item span { white-space: normal; font-size: 14px; }
+  .buy-yes:has(.buy-row > :nth-child(5)) .buy-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 16px;
+    --thumb: clamp(38px, 5.3dvh, 56px);
+    & > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+    & .kit-item { flex-direction: row; gap: 12px; text-align: left; }
+    & img { width: var(--thumb); height: var(--thumb); margin: 0; }
+  }
+  .buy-note { font-size: 15px; }
+}

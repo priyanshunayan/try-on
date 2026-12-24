@@ -39,7 +39,7 @@ export function AddPhoto() {
     void send(file)
   }
 
-  return <main ref={screen} className="start start-photo">
+  return <main ref={screen} className="start start-photo kit-split">
     <header>
       <h1>Add a photo <br />of yourself</h1>
       {close}

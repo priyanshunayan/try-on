@@ -42,7 +42,7 @@ export function Buy() {
     window.scrollTo(0, 0)
   }
 
-  return <main className="buy">
+  return <main className="buy kit-split">
     <Link href="/today" className="buy-close" aria-label="Close">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
         <path d="M4 4l12 12M16 4 4 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

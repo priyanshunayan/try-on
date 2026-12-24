@@ -171,3 +171,34 @@
   from { transform: scale(.65); opacity: .85; }
   to { transform: scale(1.55); opacity: 0; }
 }
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .kit-split .sw-deck {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    color: var(--paper);
+  }
+  .kit-split .sw-deck:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; box-shadow: none; }
+  .kit-split .sw-deck .sw-window {
+    margin: 0;
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
+    background: none;
+  }
+  .kit-split .sw-arrows button { background: var(--paper); }
+  body:has(.kit-tray[open]) .kit-split .kit-stage .kit-frame { transform: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .kit-sheet header { cursor: auto; pointer-events: none; }
+    .kit-sheet header button { pointer-events: auto; }
+    .kit-sheet header::before { display: none; }
+    .kit-nav a:hover:not(.kit-buy, [aria-current]) { color: var(--blue); }
+    @media (prefers-reduced-motion: no-preference) {
+      .sw-arrows button { transition: transform var(--motion-tap) var(--ease-out); }
+      :is(.kit-button, button.kit-item, .kit-buy, .kit-sheet header button, .sw-arrows button):hover:not(:disabled, :active) {
+        transform: translateY(-2px);
+      }
+    }
+  }
+}

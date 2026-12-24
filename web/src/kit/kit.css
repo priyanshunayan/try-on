@@ -221,3 +221,96 @@ body:has(.kit-tray[open]) { overflow: hidden; }
   border-radius: 50%;
 }
 .kit-notice .sw-half { width: 76px; height: 10px; color: var(--blue); margin-bottom: 4px; }
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .kit-with-nav, .kit-shell:has(> .start) {
+    --hero: 52%;
+    --edge: clamp(32px, 4vw, 76px);
+    --screen-height: 100dvh;
+    width: 100%;
+    box-shadow: none;
+    clip-path: none;
+    overflow-x: clip;
+  }
+  .kit-with-nav {
+    --screen-height: calc(100dvh - var(--nav-height));
+    padding: var(--nav-height) 0 0;
+  }
+  .kit-nav {
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--nav-height);
+    min-height: 0;
+    display: flex;
+    gap: 18px;
+    padding: 0 var(--edge);
+    border-bottom: 1px solid var(--mist);
+  }
+  .kit-nav a { padding-inline: 14px; font-size: 17px; }
+  .kit-nav .kit-buy { margin-left: auto; padding-inline: 26px; }
+  .kit-brand { display: block; margin-right: 3vw; color: var(--blue); }
+  .kit-brand a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    min-height: 48px;
+    color: inherit;
+    font: 800 31px/1 var(--display);
+    letter-spacing: -.065em;
+    text-decoration: none;
+  }
+  .kit-brand svg { width: 1.15em; height: 1.15em; }
+  .kit-shell > .kit-brand { position: absolute; z-index: 2; top: 16px; left: var(--edge); }
+  .kit-shell:has(.start-photo) .kit-brand { color: var(--paper); }
+
+  /* The preview is anchored to the screen, outside the scrolling column. */
+  .kit-screen { position: relative; }
+  .kit-shell .kit-split {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    height: var(--screen-height);
+    min-height: 0;
+    overflow: hidden auto;
+    margin-left: var(--hero);
+    padding: 32px max(3.5vw, (100% - var(--hero) - 540px) / 2);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .kit-split > * { flex-shrink: 0; }
+  .kit-split::before, .kit-split .sw-deck, .kit-split > .kit-stage {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--hero);
+  }
+  .kit-split::before {
+    content: '';
+    background: var(--ground, var(--blue)) url('./brush.svg') center / contain no-repeat;
+  }
+  .kit-shell .kit-screen .kit-split .kit-stage {
+    background: transparent;
+    height: 100%;
+    padding: 8px;
+  }
+  .kit-split .kit-frame { width: min(96%, 66.6667cqh); border-radius: 24px; box-shadow: none; }
+  .kit-split .kit-extras { right: 12px; bottom: 12px; max-width: calc(100% - 24px); }
+  .kit-split .kit-extras .kit-photo { flex-shrink: 1; min-width: 0; overflow-wrap: anywhere; }
+  .kit-split .kit-flat { padding: 16px; gap: 20px; }
+  .kit-split .kit-flat .kit-photo:not(:only-child) { width: min(43%, 43cqh); }
+  .kit-split .kit-flat:has(:nth-child(5)) .kit-photo { width: min(30%, 43cqh); }
+  .kit-split .kit-tray {
+    inset: auto 0 0 var(--hero);
+    width: auto;
+    max-height: var(--screen-height);
+    border-radius: 0;
+  }
+  .kit-split .kit-tray::backdrop {
+    background: linear-gradient(to right, transparent var(--hero), rgb(16 18 36 / 22%) var(--hero));
+  }
+  .kit-split .kit-sheet { max-width: 604px; margin: auto; padding: 28px 32px 32px; gap: 20px; }
+  .kit-sheet header button { flex: none; }
+  .kit-shell :is(button, a, select, input, [tabindex]) { scroll-margin-block: 12px; }
+  .kit-with-nav .closet :focus-visible { scroll-margin-top: calc(var(--nav-height) + 12px); }
+}
