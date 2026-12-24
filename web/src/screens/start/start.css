@@ -1,0 +1,25 @@
+.start {
+  --pad: clamp(16px, 5.65vw, 22px);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(env(safe-area-inset-top), clamp(22px, 5.2dvh, 44px));
+}
+
+.start > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-inline: calc(var(--pad) + 4px) var(--pad);
+}
+
+.start h1 {
+  font-size: clamp(32px, 10.8vw, 42px);
+  line-height: .98;
+  letter-spacing: -.05em;
+}
+
+.start .start-close {
+  min-height: 44px;
+  padding: 0;
+}
