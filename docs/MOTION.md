@@ -16,6 +16,7 @@ The brushstroke is Swish's signature. It paints things in, points at what change
 |---|---|
 | Our drawings | A light breeze moves hair, hems, scarves and hanging clothes. A slow gust passes across. Faces, hands and photos of real people never move. Trousers and shoes stay still too. `Breeze` with a mask per drawing, painted by `scripts/wind.ts` |
 | Landing page | She changes through five outfits in a slow loop: 2.6 s to enjoy each one, 1.6 s for the wipe to the next. It stops off screen and with reduced motion, and can be paused with the keyboard |
+| Finding an outfit | Clothes from your closet swing together on hangers. One stays while another slips back and the next drops into place. The outfit takes over as soon as it’s ready |
 | First outfit | The brushstroke sweeps across and the outfit is painted in behind it. 1.5 s, once |
 | Swapping an item | The new item drops in about 14 px from above, settles, and a thin brushstroke flicks behind the person. The rest of the outfit does not move. The tapped tile dips |
 | Show another outfit | A stroke wipes across and the next outfit appears behind it; the reason line changes with it |

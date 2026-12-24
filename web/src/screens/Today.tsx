@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Link, useLocation, useSearch } from 'wouter'
 import { EmptyState, Notice, Stage, useSwish, type BodyPhoto, type Category, type Item, type Occasion } from '../kit/index.ts'
 import { Another, Controls } from './today/Controls.tsx'
+import { Finding } from './today/Finding.tsx'
 import { Items } from './today/Items.tsx'
 import { Preview } from './today/Preview.tsx'
 import { closetKey, localDate, ranked } from './today/outfit.ts'
@@ -36,7 +37,8 @@ function Daily({ items, available, photo, date, chosen, changeOccasion }: Props)
   const { occasion, current, outfits, index, wipe, wrapped, show, changeItems,
     problem: fetchProblem, retry } = useOutfits(items, date, chosen)
   const [, navigate] = useLocation()
-  const first = new URLSearchParams(useSearch()).get('first') === '1' && !!current
+  const finding = !current && !outfits && !fetchProblem
+  const first = new URLSearchParams(useSearch()).get('first') === '1' && (!!current || finding)
   const finish = useCallback(() => navigate('/today', { replace: true }), [navigate])
 
   const worn = items.filter(i => current?.itemIds.includes(i.id))
@@ -56,12 +58,12 @@ function Daily({ items, available, photo, date, chosen, changeOccasion }: Props)
       {!first && <h1>Wear this today</h1>}
       <Controls occasion={occasion} change={changeOccasion} current={current} />
     </header>
+    {finding && <Finding items={items} photo={photo} />}
     {current ? <Preview {...{ current, outfits, index, wipe, items, preload, photo, first, finish }} show={moveTo} />
       : outfits && <Stage photo={photo} items={available} worn={available.map(i => i.id)} />}
     {!first && <section className="today-panel">
       <Notice onRetry={retry}>{fetchProblem}</Notice>
       <Notice onRetry={refresh}>{problem !== fetchProblem && problem}</Notice>
-      {!current && !outfits && !fetchProblem && <p role="status">Finding an outfit for you…</p>}
       {current && <>
         <Items {...{ items, worn, occasion, category, open, choices }} change={changeItems} />
         <div role="status">{wrapped && "That's all of them. Back to the first."}</div>
