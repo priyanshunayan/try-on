@@ -45,7 +45,7 @@
   row-gap: 22px;
 }
 
-.start-grid .kit-item { padding: 0; }
+.start-grid .kit-item { padding: 4px 4px 9px; margin: -4px; }
 .start-local {
   text-align: center;
   color: var(--muted);
@@ -85,11 +85,27 @@
 .start-grid .kit-picker:only-child { grid-column: 1 / -1; gap: 16px; }
 .start-grid .kit-picker:only-child .kit-primary {
   background: var(--mist);
-  min-height: clamp(160px, 32dvh, 270px);
+  min-height: clamp(130px, 27dvh, 270px);
   font-size: 17px;
 }
 .start-grid .kit-picker:only-child span { height: auto; }
-.start-grid .kit-picker:not(:only-child) .kit-camera { display: none; }
+.start-grid .kit-picker:not(:only-child) { display: contents; }
+.start-grid .kit-picker:not(:only-child) .kit-camera {
+  background: transparent;
+  color: var(--ink);
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  font: 600 13px/1.25 var(--body);
+}
+.start-grid .kit-picker:not(:only-child) .kit-camera svg {
+  width: 100%;
+  height: var(--tile);
+  padding: calc((var(--tile) - 34px) / 2) 0;
+  background: var(--mist);
+  color: var(--blue);
+  border-radius: 22px;
+}
 
 .start-grid > :has(.start-failure) { grid-column: 1 / -1; }
 .start-tile:has(.start-failure) {
@@ -109,7 +125,10 @@
   margin-top: auto;
 }
 
-.start-clothes footer p:not(:empty) {
+.start-clothes footer .kit-button { width: 100%; }
+.start-clothes footer [aria-busy="true"] { opacity: 1; background: var(--mist); color: var(--blue); }
+.start-clothes footer .sw-hanger { position: static; width: 30px; height: auto; margin: 0; flex: none; }
+.start-clothes footer p {
   color: var(--muted);
   font-size: 15px;
   text-align: center;

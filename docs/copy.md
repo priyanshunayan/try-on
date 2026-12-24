@@ -23,8 +23,12 @@
 - **photo.buttons:** Choose a photo / Take a photo / Skip for now
 - **photo.note:** We store your photo to show you outfits. OpenAI uses it to create the previews.
 - **clothes.title:** Add clothes to your closet
-- **clothes.body:** Start with a few tops and bottoms. Use a separate photo for each one.
-- **clothes.tile:** Add more
+- **clothes.body:** Start with a few tops and bottoms. A screenshot of past orders works too.
+- **clothes.tile:** Add more / Take a photo
+- **clothes.busy:** Getting clothes ready…
+- **clothes.uploading:** Keep Swish open until your photos finish uploading.
+- **clothes.wait:** Ready in about 40 seconds. You can close Swish. We'll keep going.
+- **clothes.limit:** We've reached today's limit. The rest of your clothes will be ready tomorrow.
 - **clothes.button:** Show me an outfit
 - **first.title:** Here's your first outfit
 - **first.body:** 5 items from your closet
