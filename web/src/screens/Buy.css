@@ -1,0 +1,167 @@
+.buy {
+  --pad: clamp(16px, 5.6vw, 24px);
+  position: relative;
+  min-height: calc(100dvh - var(--nav-height) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  padding-top: 68px;
+  background: var(--yellow);
+  overflow: clip;
+}
+.buy-close, .buy-tag {
+  position: absolute;
+  top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 28px;
+}
+.buy-close { left: var(--pad); width: 44px; }
+.buy-tag {
+  right: var(--pad);
+  max-width: calc(100% - 2 * var(--pad) - 60px);
+  padding: 4px 16px 4px 8px;
+  gap: 8px;
+  font-weight: 750;
+}
+.buy-tag img { width: 36px; height: 36px; object-fit: contain; border-radius: 50%; }
+.buy-tag span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.buy-wait { margin: auto var(--pad); text-align: center; }
+.buy-start {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(16px, 2.5dvh, 24px);
+  padding: 10px var(--pad) 24px;
+}
+.buy-start h1 { font-size: clamp(48px, min(15vw, 7dvh), 64px); line-height: .97; }
+.buy-example {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  background: var(--paper);
+  border-radius: 28px;
+  padding: 18px 8px;
+  text-align: center;
+}
+.buy-example img { height: clamp(110px, 18dvh, 190px); margin-bottom: 8px; }
+.buy-example strong { font-size: clamp(17px, 4.9vw, 20px); }
+.buy-example p { color: var(--muted); font-size: clamp(14px, 4vw, 16px); }
+.buy-start section { font-size: clamp(16px, 4.35vw, 18px); }
+.buy-start ul { list-style: none; padding: 0; margin: 0; }
+.buy-start li, .buy-reason p { display: flex; align-items: center; gap: 10px; }
+.buy-start li { margin-top: 10px; }
+.buy-start li::before, .buy-reason p::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 14px;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  transform: rotate(40deg);
+  margin: -3px 4px 0;
+}
+.buy-start .kit-primary { position: relative; flex: 1; min-height: 60px; font-size: 19px; }
+.buy-start .kit-primary span { position: absolute; right: 20px; font-size: 24px; }
+.buy-start .kit-camera {
+  flex: none;
+  width: 60px;
+  background: var(--paper);
+  font-size: 0;
+  gap: 0;
+}
+.buy-start .kit-camera svg { width: 24px; height: 24px; }
+
+.buy-check {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 34px 0 34px var(--pad);
+  min-height: 280px;
+}
+.buy-candidate {
+  position: relative;
+  width: 65%;
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 24px;
+}
+.buy-candidate:has(+ .sw-rail) { width: 46%; flex: none; }
+.buy-candidate > img { width: 100%; aspect-ratio: 3/4; object-fit: contain; border-radius: 16px; }
+.buy-candidate .sw-hanger { position: absolute; bottom: 100%; left: calc(50% - 21px); color: var(--ink); }
+.buy-check .sw-track > div { padding-right: 6px; }
+.buy-stage { background-color: transparent; height: clamp(220px, 36dvh, 480px); }
+.buy > :is(.buy-stage, .sw-deck) { margin-top: auto; }
+.buy .sw-deck .buy-stage { height: clamp(210px, 28dvh, 430px); padding: 6px; background-image: none; }
+.buy .sw-window {
+  grid-template-columns: 67%;
+  background: url('../kit/brush.svg') center / 100% auto no-repeat;
+}
+.buy .sw-arrows { padding: 6px 0 10px; }
+.buy .sw-arrows button { background: var(--paper); }
+.buy .sw-arrows button:focus-visible { outline-color: var(--blue); }
+.buy .kit-flat { gap: 6px; }
+.buy .kit-flat .kit-photo:not(:only-child) { width: min(45%, calc(50cqh - 14px)); }
+.buy .kit-flat:has(:nth-child(5)) .kit-photo { width: min(30%, calc(50cqh - 14px)); }
+
+.buy-sheet {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 20px var(--pad);
+  border-radius: 30px 30px 0 0;
+  background: var(--paper);
+}
+.buy-sheet h1 { font-size: clamp(30px, 8.5vw, 38px); }
+.buy-yes, .buy-no { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.buy-yes > :first-child { text-align: center; margin: -12px 0 -4px; }
+.buy-no h1 { font-size: clamp(36px, 11vw, 44px); }
+.buy-no .buy-reason p::before {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  margin: 0;
+  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+}
+.buy-reason p { font-weight: 700; font-size: clamp(15px, 4.1vw, 17px); }
+.buy-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 18px) / 4);
+  gap: 6px;
+  overflow: auto;
+  padding-top: 8px;
+}
+.buy-row:empty { display: none; }
+.buy-row .kit-item { padding: 0; }
+.buy-row .kit-item img, .buy .sw-away img { height: clamp(56px, 8dvh, 78px); }
+.buy .sw-away { grid-template-columns: 24% minmax(0, 1fr); margin-top: 8px; }
+.buy .sw-away > :first-child { border-right: 2px solid var(--mist); padding-right: 8px; }
+.buy .sw-away .buy-row { grid-auto-columns: 32%; padding: 0; }
+.buy-compact .kit-item img { height: clamp(44px, 5.5dvh, 60px); margin-bottom: 4px; }
+.buy-compact .kit-item span { width: 100%; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.buy-actions, .buy-options { display: flex; gap: 8px; }
+.buy-actions .kit-button { flex: 1 1 auto; width: auto; padding-inline: 12px; font-size: clamp(14px, 3.8vw, 17px); }
+.buy-options { display: grid; grid-template-columns: 1fr 1fr; }
+.buy-links { display: flex; justify-content: space-between; align-items: center; margin-block: -6px; }
+.buy-links .kit-button { display: block; font-size: 14px; padding-inline: 4px; }
+.buy-change { margin-inline: auto; }
+.buy-links:has(:nth-child(2)) .buy-change { margin: 0; }
+.buy-note { font-size: 13px; color: var(--muted); }
+.buy-saved { color: var(--blue); text-align: center; font-weight: 700; min-height: 44px; padding: 10px; }
+.buy :is(a, button, [tabindex]) { scroll-margin-bottom: calc(var(--nav-height) + 12px + env(safe-area-inset-bottom)); }
+@media (max-height: 730px) {
+  .buy-start { gap: 14px; padding-block: 4px 16px; }
+  .buy-start li { margin-top: 6px; }
+  .buy-example img { height: 100px; }
+  .buy-sheet { padding-block: 16px; }
+}
