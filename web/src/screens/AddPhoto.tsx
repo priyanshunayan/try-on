@@ -58,7 +58,7 @@ export function AddPhoto() {
         label={sending ? <span role="status">Uploading your photo…</span> : 'Choose a photo'}>
         <Button variant="secondary" onClick={() => go(next)}>Skip for now</Button>
       </PhotoPicker>
-      <p>We store your photo to show you outfits. OpenAI uses it to create the previews.</p>
+      <p>We store your photo to show you outfits. OpenAI uses it to create the previews and suggest outfits.</p>
     </section>
   </main>
 }

@@ -1,8 +1,8 @@
 import { useState, type KeyboardEvent } from 'react'
 import { useLocation, useSearchParams } from 'wouter'
-import { Button, CATEGORIES, EmptyState, ItemTile, Notice, useSwish, type Item } from '../kit/index.ts'
-import { HangIn, TabMarker } from '../kit/motion/index.ts'
-import { categoryNames } from './closet/outfits.ts'
+import { Button, EmptyState, Notice, useSwish, type Item } from '../kit/index.ts'
+import { TabMarker } from '../kit/motion/index.ts'
+import { Rails } from './closet/Rails.tsx'
 import { PrivateLink } from './closet/PrivateLink.tsx'
 import { SavedOutfits } from './closet/SavedOutfits.tsx'
 import { Wishlist } from './closet/Wishlist.tsx'
@@ -61,30 +61,12 @@ export function Closet() {
 function Clothes({ items }: { items: Item[] }) {
   const [, navigate] = useLocation()
   const [link, setLink] = useState(false)
-  const [category, setCategory] = useState('')
-  const [entrance] = useState(() => items.slice(0, 8).map(item => item.id))
-  const filter = items.length > 12 && category
 
   return <>
-    {items.length > 12 && <select className="closet-field closet-filter" aria-label="Filter by category"
-      value={category} onChange={event => setCategory(event.target.value)}>
-      <option value="">All clothes</option>
-      {CATEGORIES.map(value => <option key={value} value={value}>{categoryNames[value]}</option>)}
-    </select>}
     {!items.length && <EmptyState title="Add clothes to your closet">
       Start with a few tops and bottoms. Use a separate photo for each one.
     </EmptyState>}
-    {filter && !items.some(item => item.category === filter) && <p>No clothes in this category yet.</p>}
-    <div className="closet-grid">
-      {items.map(item => <div key={item.id} hidden={!!filter && item.category !== filter}
-        onAnimationEnd={event => {
-          if (event.animationName === 'sw-hang') event.currentTarget.classList.add('closet-settled')
-        }}>
-        <HangIn index={entrance.includes(item.id) ? entrance.indexOf(item.id) : 8}>
-          <ItemTile item={item} onClick={() => navigate('/closet/' + encodeURIComponent(item.id))} />
-        </HangIn>
-      </div>)}
-    </div>
+    {!!items.length && <Rails items={items} />}
     <div className="closet-links">
       <Button variant="plain" onClick={() => setLink(true)}>Open my closet on another device</Button>
       <Button variant="plain" onClick={() => navigate('/start/photo?from=closet')}>Change my photo</Button>

@@ -80,6 +80,20 @@ it.each(['today', 'closet'])('offers a way back to %s without requiring an outfi
   expect(page).not.toContain('Show me an outfit')
 })
 
+it('shows a busy button, the time left and that closing is safe while clothes are being read', () => {
+  const page = visit('/start/clothes', { items: [{ ...top, reading: 'working' }], waitSeconds: 37 })
+  expect(page).toContain('Getting clothes ready…')
+  expect(page).toContain('aria-busy="true"')
+  expect(page).toContain('about 40 seconds')
+  expect(page).toContain('You can close Swish.')
+  const limit = visit('/start/clothes', { items: [{ ...top, reading: 'waiting' }], aiAvailable: false })
+  expect(limit).toContain('tomorrow')
+  expect(limit).not.toContain('Getting clothes ready…')
+  const ready = visit('/start/clothes', { items: [top, { ...bottom, layer: { status: 'waiting' } }], waitSeconds: 130 })
+  expect(ready).toContain('Show me an outfit')
+  expect(ready).toContain('about 2 minutes')
+})
+
 it('keeps first visit rules for unknown origins', () => {
   const page = visit('/start/clothes?from=other')
   expect(page).toContain('Show me an outfit')

@@ -55,7 +55,8 @@ export function createFakeStylist(): Stylist {
       await delay(120)
       return suggest(input)
     },
-    judge(candidate, closet) {
+    async opinion() { return 'These colours go well together.' },
+    async judge(candidate, closet) {
       const similarIds = closet.filter(i => i.category === candidate.category).map(i => i.id)
       const outfits = suggest({ items: [candidate, ...closet], mustInclude: candidate.id,
         occasion: 'everyday', count: closet.length }).filter(o => o.itemIds.length > 1)

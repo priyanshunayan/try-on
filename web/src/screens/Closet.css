@@ -1,6 +1,6 @@
 .closet {
   --gutter: clamp(16px, 5.6vw, 24px);
-  padding: calc(30px + env(safe-area-inset-top)) var(--gutter) 24px;
+  padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 24px;
   overflow-wrap: anywhere;
 }
 .closet-head, .closet-tabs, .closet-actions {
@@ -11,7 +11,7 @@
 .closet-head h1 { font-size: clamp(36px, 11.3vw, 44px); }
 .closet-tabs {
   gap: clamp(12px, 6vw, 24px);
-  margin: 13px 0 24px;
+  margin: 4px 0 12px;
 }
 .closet-tabs .kit-button {
   position: relative;
@@ -23,14 +23,12 @@
 }
 .closet-tabs [aria-selected="true"] { font-weight: 800; color: var(--ink); }
 .closet-tabs .sw-marker { inset: auto 0 1px; }
-.closet-grid, .closet-wishes, .closet-saved {
+.closet-wishes, .closet-saved {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 14px;
   margin-inline: -4px;
 }
-.closet-grid .kit-item img { aspect-ratio: 5 / 6; }
-.closet-settled .sw-hang { animation: none; }
 .closet-links { margin-top: 30px; }
 .closet-links .kit-button {
   width: 100%;
@@ -64,8 +62,6 @@
   width: 100%;
   font-weight: 500;
 }
-.closet-filter { width: auto; margin-bottom: 20px; }
-.closet-wishes, .closet-saved { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
 .closet-wishes article:not([hidden]) { display: flex; flex-direction: column; align-items: center; }
 .closet-wishes .kit-secondary { margin-top: auto; padding-inline: 12px; }
 .closet-wishes .kit-item { margin-bottom: 10px; }
@@ -80,10 +76,11 @@
 .closet-photos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  grid-auto-rows: minmax(0, 1fr);
   gap: 4px;
   width: 100%;
   aspect-ratio: 1;
+  contain: size;
   border-radius: 18px;
   padding: 34px 10px 10px;
   background: var(--mist);
@@ -95,6 +92,7 @@
   object-fit: contain;
   border-radius: 8px;
 }
+.closet-photos img[data-cut-out], .closet-wishes .closet-cutout-tile img { border-radius: 0; }
 .closet-photos img:first-child { grid-row: span 2; }
 .closet-photos:not(:has(:nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .closet-photos:has(:nth-child(4):last-child) img:first-child { grid-row: auto; }
@@ -113,9 +111,9 @@
   .closet {
     max-width: calc(1240px + 2 * var(--edge));
     margin: auto;
-    padding: 44px var(--edge);
+    padding: 24px var(--edge) 44px;
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 4vw;
   }
@@ -124,7 +122,8 @@
   .closet-head .kit-button { grid-area: 1 / 3; font-size: 17px; }
   .closet-tabs { grid-area: 1 / 2; gap: 32px; margin: 0; }
   .closet > :not(.closet-head, .closet-tabs) { grid-column: 1 / -1; margin-top: 40px; }
-  .closet-grid, .closet-wishes, .closet-saved {
+  .closet #panel-clothes { min-width: 0; margin-top: 18px; }
+  .closet-wishes, .closet-saved {
     grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
     gap: 32px 24px;
   }

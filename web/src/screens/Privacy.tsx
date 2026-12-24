@@ -12,7 +12,7 @@ export function Privacy() {
       <section>
         <h2>Your photos and outfits</h2>
         <p>We store your photo, photos of your clothes and your outfits on our server.</p>
-        <p>OpenAI identifies the clothes in your photos and helps suggest outfits. It uses your photo to create previews.</p>
+        <p>OpenAI identifies the clothes in your photos and suggests outfits. It uses your photo to create previews and choose clothes that suit you.</p>
       </section>
       <section>
         <h2>Who can open your closet?</h2>

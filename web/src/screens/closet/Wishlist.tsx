@@ -48,7 +48,8 @@ export function Wishlist({ items }: { items: Item[] }) {
     <div className="closet-wishes">
       {wishlist.map(item =>
         <article key={item.id} hidden={item.list !== 'wishlist'}>
-          <ItemTile item={item} onClick={() => navigate('/closet/' + encodeURIComponent(item.id))} />
+          <ItemTile item={item} className={item.cutOut ? 'closet-cutout-tile' : ''}
+            onClick={() => navigate('/closet/' + encodeURIComponent(item.id))} />
           <Button variant="secondary" onClick={event =>
             buy(item.id, event.currentTarget.parentElement?.querySelector('img'))}>I bought this</Button>
           <Button variant="plain" aria-label={'Remove ' + item.name + ' from wishlist'}

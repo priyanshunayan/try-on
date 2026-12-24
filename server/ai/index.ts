@@ -1,13 +1,16 @@
-import type { AiConfig, Stylist } from '../contracts.ts'
-import { parsePicks, rankInstructions, rankRequest } from './rank.ts'
+import { opinion } from '../../shared/style.ts'
+import type { AiConfig, SpendKind, Stylist } from '../contracts.ts'
 import { imageUrl, parseItems, readInstructions, readSchema } from './read.ts'
-import { candidates, judge } from './rules.ts'
+import { candidates, judge, worthBuying, closestOccasion } from './rules.ts'
+import { closetContent, opinionInstructions, opinionSchema, outfitInstructions, outfitSchema, parseOutfits,
+  validReason, verdictInstructions, verdictSchema } from './stylist.ts'
 
-// Estimated USD per million tokens for gpt-6-luna.
-const INPUT_USD_PER_MILLION = 0.10
-const OUTPUT_USD_PER_MILLION = 0.50
+// USD per million tokens. Sol has the better taste. Luna is enough to read a photo or judge one outfit.
+const prices = { 'gpt-6-luna': { input: 0.10, output: 0.50 }, 'gpt-6.2-sol': { input: 2, output: 10 } }
 
-async function request(config: AiConfig, kind: 'read' | 'style', instructions: string, input: unknown, schema: object) {
+type Ask = { model: keyof typeof prices; kind: SpendKind; instructions: string; input: unknown; schema: object }
+
+async function request(config: AiConfig, { model, kind, instructions, input, schema }: Ask) {
   if (!config.apiKey) throw new Error('The stylist is unavailable.')
   try {
     const response = await fetch('https://api.openai.com/v1/responses', {
@@ -15,7 +18,7 @@ async function request(config: AiConfig, kind: 'read' | 'style', instructions: s
       headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(30_000),
       body: JSON.stringify({
-        model: 'gpt-6-luna', store: false, reasoning: { effort: 'low' },
+        model, store: false, reasoning: { effort: 'low' },
         instructions, input, text: { format: { type: 'json_schema', name: kind, strict: true, schema } },
       }),
     })
@@ -23,8 +26,8 @@ async function request(config: AiConfig, kind: 'read' | 'style', instructions: s
     const { output, status, usage } = await response.json()
     if (usage && Number.isSafeInteger(usage.input_tokens) && usage.input_tokens >= 0
       && Number.isSafeInteger(usage.output_tokens) && usage.output_tokens >= 0) {
-      config.onSpend(kind, (usage.input_tokens * INPUT_USD_PER_MILLION
-        + usage.output_tokens * OUTPUT_USD_PER_MILLION) / 1_000_000)
+      config.onSpend(kind, (usage.input_tokens * prices[model].input
+        + usage.output_tokens * prices[model].output) / 1_000_000)
     }
     if (status && status !== 'completed') throw new Error()
     const message = output.find((part: { type: string }) => part.type === 'message')
@@ -39,24 +42,53 @@ async function request(config: AiConfig, kind: 'read' | 'style', instructions: s
 
 export function createStylist(config: AiConfig): Stylist {
   return {
-    async readItems(image, many) {
-      const input = [{ role: 'user', content: [{ type: 'input_image', image_url: imageUrl(image), detail: 'high' }] }]
-      return parseItems(await request(config, 'read', readInstructions(many), input, readSchema(many)), many)
+    async readItems(photo, many) {
+      const input = [{ role: 'user', content: [{ type: 'input_image', image_url: imageUrl(photo), detail: 'high' }] }]
+      return parseItems(await request(config, {
+        model: 'gpt-6-luna', kind: 'read', instructions: readInstructions(many), input, schema: readSchema(many),
+      }), many)
     },
-    async suggest(input) {
-      const options = candidates(input)
-      const limit = Math.min(options.length, input.count)
-      if (limit <= 0) return []
-      const fallback = options.slice(0, limit)
-      if (input.rulesOnly) return fallback
-      try {
-        const { input: data, schema } = rankRequest(input, options, limit)
-        const result = await request(config, 'style', rankInstructions, data, schema)
-        return parsePicks(result, options, limit) ?? fallback
-      } catch {
-        return fallback
-      }
+    async suggest(input, pictures) {
+      const { items, occasion, count, mustInclude, avoid } = input
+      const ruled = candidates(input).slice(0, count)
+      if (!pictures || !ruled.length) return ruled
+      const number = (id: string) => items.findIndex(i => i.id === id) + 1
+      const worn = avoid?.map(ids => ids.map(number).filter(Boolean).join(' + '))
+      const task = [
+        `Occasion: ${occasion}. Give up to ${count} outfits.`,
+        mustInclude && `Every outfit must include item ${number(mustInclude)}.`,
+        worn?.length && `Worn in the last days, so don't repeat: ${worn.join('; ')}.`,
+      ].filter(Boolean).join(' ')
+      const result = await request(config, {
+        model: 'gpt-6.2-sol', kind: 'style', instructions: outfitInstructions, schema: outfitSchema,
+        input: closetContent(task, items, await pictures()),
+      })
+      const outfits = parseOutfits(result, items, { occasion, include: mustInclude, avoid }).slice(0, count)
+      if (!outfits.length) throw new Error('The stylist gave no usable outfits.')
+      return outfits
     },
-    judge,
+    async judge(candidate, closet, pictures) {
+      const owned = closet.filter(item => item.id !== candidate.id)
+      if (!pictures || !owned.length) return judge(candidate, owned)
+      const items = [candidate, ...owned]
+      const result = await request(config, {
+        model: 'gpt-6.2-sol', kind: 'style', instructions: verdictInstructions, schema: verdictSchema,
+        input: closetContent('Should they buy item 1? Give up to 8 outfits.', items, await pictures(), candidate.id),
+      })
+      const outfits = parseOutfits(result, items, { occasion: closestOccasion[candidate.formality], include: candidate.id })
+        .filter(outfit => outfit.itemIds.length > 1)
+      const { similar } = result as { similar: number[] }
+      const similarIds = [...new Set(similar)].map(n => items[n - 1])
+        .filter(item => item !== undefined && item !== candidate && item.category === candidate.category).map(item => item!.id)
+      return { outfits, similarIds, buy: worthBuying(outfits.length, similarIds.length) }
+    },
+    async opinion(clothes, occasion, pictures) {
+      if (!pictures) return opinion(clothes, occasion)
+      const { reason } = await request(config, {
+        model: 'gpt-6-luna', kind: 'style', instructions: opinionInstructions, schema: opinionSchema,
+        input: closetContent(`Occasion: ${occasion}.`, clothes, await pictures()),
+      }) as { reason: unknown }
+      return validReason(reason) ? reason.trim() : opinion(clothes, occasion)
+    },
   }
 }

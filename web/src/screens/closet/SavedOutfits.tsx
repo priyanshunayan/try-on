@@ -34,7 +34,7 @@ export function SavedOutfits({ state }: { state: State }) {
       return <article key={outfit.id}>
         <Button className="closet-preview" variant="plain" onClick={() => setOpen(outfit.id)}>
           <span className="closet-photos">
-            {items.map(item => <img key={item.id} src={item.photoUrl} loading="lazy" alt="" />)}
+            {items.map(item => <img key={item.id} data-cut-out={item.cutOut || undefined} src={item.photoUrl} loading="lazy" alt="" />)}
           </span>
           {title}
           {issue && <small>{issue}</small>}

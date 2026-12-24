@@ -8,7 +8,7 @@ export type AiConfig = { apiKey: string; onSpend: OnSpend }
 /** A problem the person can fix. `message` is shown to them as is, so keep it plain. */
 export class UserFacingError extends Error {}
 
-/** What the stylist may know about an item. Never a photo of the person. */
+/** What the stylist may know about an item. */
 export type StylistItem = Pick<Item, 'id' | 'name' | 'category' | 'colours' | 'pattern' | 'formality' | 'warmth' | 'fit'>
 
 export type SuggestInput = {
@@ -19,8 +19,6 @@ export type SuggestInput = {
   /** Item-id sets not to repeat. */
   avoid?: string[][]
   count: number
-  /** Skip the model, for example when today's AI budget is used up. */
-  rulesOnly?: boolean
 }
 
 export type FoundItem = {
@@ -33,14 +31,20 @@ export type FoundItem = {
   box: [number, number, number, number]
 }
 
+/** What the stylist sees: small pictures of the clothes by item ID and, once it is ready, of the person. */
+export type Pictures = { items: Map<string, Buffer>; person?: Buffer }
+
 /** server/ai/index.ts */
 export interface Stylist {
   /** Finds the main item, or with `many` every item in a screenshot of past orders. Throws UserFacingError if there is none. */
   readItems(image: Buffer, many: boolean): Promise<FoundItem[]>
-  /** Never throws because of AI: falls back to rules. Returns [] only if no outfit is possible. */
-  suggest(input: SuggestInput): Promise<Suggestion[]>
-  /** Rules only, so it is instant and explainable. */
-  judge(candidate: StylistItem, closet: StylistItem[]): Verdict
+  // With pictures these ask the AI and throw if it fails. Without, they use our own rules, which are instant and free.
+  /** Returns [] only if no outfit is possible. */
+  suggest(input: SuggestInput, pictures?: () => Promise<Pictures>): Promise<Suggestion[]>
+  /** Whether an item is worth buying. */
+  judge(candidate: StylistItem, closet: StylistItem[], pictures?: () => Promise<Pictures>): Promise<Verdict>
+  /** One honest sentence about clothes someone put together. */
+  opinion(clothes: StylistItem[], occasion: Occasion, pictures?: () => Promise<Pictures>): Promise<string>
 }
 
 /** Opaque measurements layers.ts needs from the base step. Stored as JSON. */
